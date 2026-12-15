@@ -1125,8 +1125,8 @@ function paperHTML(ex,o){
       const q=ex.questions[orig],sec=q.section||'';
       if(sec&&sec!==prev)body+='<div class="psec">'+esc(sec)+'</div>';
       prev=sec;
-      body+='<div class="pq"><div>'+(j+1)+'. '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
-        (o.horiz?'<div class="pos">':'')+vv.optPerm[orig].map((oi,k)=>'<div class="po">'+Ls[k]+'. '+mathHTML(q.options[oi]||'')+'</div>').join('')+(o.horiz?'</div>':'')+'</div>';
+      body+='<div class="pq"><div><b>'+(j+1)+'.</b> '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
+        (o.horiz?'<div class="pos">':'')+vv.optPerm[orig].map((oi,k)=>'<div class="po"><b>'+Ls[k]+'.</b> '+mathHTML(q.options[oi]||'')+'</div>').join('')+(o.horiz?'</div>':'')+'</div>';
     });
     const head='<div class="ph">'+(nv>1?'<div class="pvb">ຊຸດ '+v+'</div>':'')+
       (L.school?'<div class="ps">'+esc(L.school)+'</div>':'')+
