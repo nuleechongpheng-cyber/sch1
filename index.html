@@ -95,6 +95,8 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
 .pq{margin:0 0 7px;break-inside:avoid}
 .pp{color:#555;font-size:.8em}
 .po{margin-left:18px}
+.pos{display:flex;flex-wrap:nowrap;gap:0 14px;margin-left:18px}
+.pos .po{margin-left:0;flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 .pbody.c2{column-count:2;column-gap:10mm}
 .pk span{display:inline-block;min-width:3.4em}
 @page paper{size:A4;margin:14mm}
@@ -413,6 +415,7 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
     <div class="row">
       <label class="chk2"><input type="checkbox" id="pPts"> ສະແດງຄະແນນຕໍ່ຂໍ້</label>
       <label class="chk2"><input type="checkbox" id="pCols"> ຈັດ 2 ຖັນ</label>
+      <label class="chk2"><input type="checkbox" id="pHoriz" checked> ຕົວເລືອກຢູ່ແຖວນອນ</label>
       <label class="chk2"><input type="checkbox" id="pKey"> ພິມໜ້າຄຳຕອບ (ສຳລັບຄູ)</label>
       <label class="chk2"><input type="checkbox" id="pMark"> ໝາຍຄຳຕອບ (ຕົວໜາ) ໃນໄຟລ໌ Word</label>
     </div>
@@ -1063,7 +1066,14 @@ function docxPrintChildren(ex,o){
       if(sec&&sec!==prev)ch.push(wPara(wRun(oneLine(sec),{bold:true}),{before:240,after:120}));
       prev=sec;
       ch.push(wPara([wRun((j+1)+'. ')].concat(wRuns(qText(q)),[wRun(o.pts?' ('+(+q.points||0)+' ຄະແນນ)':'')]),{before:120,after:40}));
-      vv.optPerm[orig].forEach((oi,k)=>{
+      if(o.horiz){
+        const n=vv.optPerm[orig].length,none={style:docx.BorderStyle.NONE,size:0,color:'FFFFFF'};
+        ch.push(new docx.Table({width:{size:100,type:docx.WidthType.PERCENTAGE},columnWidths:new Array(n).fill(Math.floor(9500/n)),
+          borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},
+          rows:[new docx.TableRow({cantSplit:true,children:vv.optPerm[orig].map((oi,k)=>new docx.TableCell({
+            width:{size:Math.floor(100/n),type:docx.WidthType.PERCENTAGE},borders:{top:none,bottom:none,left:none,right:none},
+            children:[wPara([wRun(Ls[k]+'. ',{bold:!!o.mark&&q.answer===oi})].concat(wRuns(qOpt(q.options[oi]),{bold:!!o.mark&&q.answer===oi})),{after:20})]}))})]}));
+      }else vv.optPerm[orig].forEach((oi,k)=>{
         ch.push(wPara([wRun(Ls[k]+'. ',{bold:!!o.mark&&q.answer===oi})].concat(wRuns(qOpt(q.options[oi]),{bold:!!o.mark&&q.answer===oi})),{indent:360,after:20}));
       });
     });
@@ -1090,7 +1100,7 @@ async function exportDocx(mode,msgEl){
     say(msgEl,'ກຳລັງສ້າງໄຟລ໌ Word...');
     await loadDocx();await prepImgs();
     const children=mode==='print'
-      ?docxPrintChildren(ex,{pts:$('#pPts').checked,mark:$('#pMark').checked,key:$('#pKey').checked})
+      ?docxPrintChildren(ex,{pts:$('#pPts').checked,mark:$('#pMark').checked,horiz:$('#pHoriz').checked,key:$('#pKey').checked})
       :docxEditChildren(ex);
     const doc=new docx.Document({creator:'Exam OMR',
       styles:{default:{document:{run:{font:WFONT,size:24,sizeComplexScript:24}}}},
@@ -1115,8 +1125,8 @@ function paperHTML(ex,o){
       const q=ex.questions[orig],sec=q.section||'';
       if(sec&&sec!==prev)body+='<div class="psec">'+esc(sec)+'</div>';
       prev=sec;
-      body+='<div class="pq"><div><b>'+(j+1)+'.</b> '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
-        vv.optPerm[orig].map((oi,k)=>'<div class="po"><b>'+Ls[k]+'.</b> '+mathHTML(q.options[oi]||'')+'</div>').join('')+'</div>';
+      body+='<div class="pq"><div>'+(j+1)+'. '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
+        (o.horiz?'<div class="pos">':'')+vv.optPerm[orig].map((oi,k)=>'<div class="po">'+Ls[k]+'. '+mathHTML(q.options[oi]||'')+'</div>').join('')+(o.horiz?'</div>':'')+'</div>';
     });
     const head='<div class="ph">'+(nv>1?'<div class="pvb">ຊຸດ '+v+'</div>':'')+
       (L.school?'<div class="ps">'+esc(L.school)+'</div>':'')+
@@ -1141,7 +1151,7 @@ async function renderPaper(){
   const ex=collectExam();if(!ex)return;
   await waitFont();
   if(ex.questions.some(q=>hasMathText(q.text)||q.options.some(hasMathText))){try{await loadKatex();}catch(e){}}
-  const o={copies:Math.max(1,Math.min(200,Math.round(+$('#pCopies').value)||1)),pts:$('#pPts').checked,cols2:$('#pCols').checked,key:$('#pKey').checked};
+  const o={copies:Math.max(1,Math.min(200,Math.round(+$('#pCopies').value)||1)),pts:$('#pPts').checked,cols2:$('#pCols').checked,horiz:$('#pHoriz').checked,key:$('#pKey').checked};
   $('#paperHost').style.fontSize=$('#pFont').value+'pt';
   $('#paperHost').innerHTML=paperHTML(ex,o);
   const nv=versionsOf(ex);
@@ -1154,7 +1164,7 @@ $('#btnPaper').onclick=()=>{
   verFromUI();
   $('#paperModal').classList.add('on');renderPaper();
 };
-['pCopies','pFont','pPts','pCols','pKey'].forEach(id=>{$('#'+id).addEventListener('input',renderPaper);$('#'+id).addEventListener('change',renderPaper);});
+['pCopies','pFont','pPts','pCols','pHoriz','pKey'].forEach(id=>{$('#'+id).addEventListener('input',renderPaper);$('#'+id).addEventListener('change',renderPaper);});
 $('#btnPaperPrint').onclick=()=>window.print();
 $('#btnPaperClose').onclick=()=>$('#paperModal').classList.remove('on');
 
