@@ -491,7 +491,7 @@ const ROUNDS=[{key:'M9',label:'ເດືອນ 9'},{key:'M10',label:'ເດື�
  {key:'M5',label:'ເດືອນ 5'},{key:'S2',label:'ສອບເສັງພາກຮຽນ 2'}];
 const LETTERS={abcd:['A','B','C','D','E'],lao:['ກ','ຂ','ຄ','ງ','ຈ']};
 const LETTER_IDX={A:0,B:1,C:2,D:3,E:4,'ກ':0,'ຂ':1,'ຄ':2,'ງ':3,'ຈ':4};
-const ID_DIGITS=6, SUBJ_DIGITS=4, MAXQ=100, FILL_T=0.45, PXMM=4;
+const ID_DIGITS=6, SUBJ_DIGITS=4, MAXQ=100, FILL_T=0.45, FILL_LIGHT=0.33, PXMM=6;
 const CV_URL='https:\/\/docs.opencv.org/4.8.0/opencv.js';
 
 /* ຕຳແໜ່ງທຸກຢ່າງເທິງເຈ້ຍ A4 (ມິນລິແມັດ) — ໃຊ້ຮ່ວມກັນທັງຕອນພິມ ແລະ ຕອນສະແກນ */
@@ -1125,8 +1125,8 @@ function paperHTML(ex,o){
       const q=ex.questions[orig],sec=q.section||'';
       if(sec&&sec!==prev)body+='<div class="psec">'+esc(sec)+'</div>';
       prev=sec;
-      body+='<div class="pq"><div><b>'+(j+1)+'.</b> '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
-        (o.horiz?'<div class="pos">':'')+vv.optPerm[orig].map((oi,k)=>'<div class="po"><b>'+Ls[k]+'.</b> '+mathHTML(q.options[oi]||'')+'</div>').join('')+(o.horiz?'</div>':'')+'</div>';
+      body+='<div class="pq"><div>'+(j+1)+'. '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
+        (o.horiz?'<div class="pos">':'')+vv.optPerm[orig].map((oi,k)=>'<div class="po">'+Ls[k]+'. '+mathHTML(q.options[oi]||'')+'</div>').join('')+(o.horiz?'</div>':'')+'</div>';
     });
     const head='<div class="ph">'+(nv>1?'<div class="pvb">ຊຸດ '+v+'</div>':'')+
       (L.school?'<div class="ps">'+esc(L.school)+'</div>':'')+
@@ -2099,7 +2099,8 @@ function binarize(w){
   cv.adaptiveThreshold(t,b,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY_INV,41,12);
   t.delete();return b;
 }
-function ratio(bin,xmm,ymm,rin){
+function ratio(bin,xmm,ymm,rin,off){
+  if(off){xmm+=off[0];ymm+=off[1];}
   const W=bin.cols,d=bin.data,cx=Math.round(xmm*PXMM),cy=Math.round(ymm*PXMM),R=Math.round((rin||G.rIn)*PXMM);
   let n=0,on=0;
   for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
@@ -2107,10 +2108,55 @@ function ratio(bin,xmm,ymm,rin){
   }
   return on/n;
 }
-const pickIdx=rs=>{const m=[];rs.forEach((v,i)=>{if(v>=FILL_T)m.push(i);});return m.length===1?m[0]:(m.length?-2:-1);};
-function readGrids(bin){
-  const grab=(g,n)=>{const out=[];for(let c=0;c<n;c++){const rs=[];for(let d=0;d<10;d++)rs.push(ratio(bin,g.x0+c*g.dx,g.y0+d*g.dy));out.push(pickIdx(rs));}return out;};
-  return {id:grab(G.idCol,ID_DIGITS),sub:grab(G.subCol,SUBJ_DIGITS)};
+const pickIdx=rs=>{
+  let ti=-1,top=-1,sec=-1;
+  rs.forEach((v,i)=>{if(v>top){sec=top;top=v;ti=i;}else if(v>sec)sec=v;});
+  if(top>=FILL_T)return sec>=FILL_T?-2:ti;
+  if(top>=FILL_LIGHT&&top-Math.max(sec,0)>=0.2)return ti;
+  return -1;
+};
+/* ===== ຈັດຕຳແໜ່ງລະອຽດ: ໃຊ້ເສັ້ນວົງທີ່ພິມໄວ້ຫາຄ່າເຊື່ອນ (mm) ຂອງແຕ່ລະກຸ່ມວົງ ເພື່ອຊົດເຊີຍເຈ້ຍໂກ່ງ/ເລນບິດ ===== */
+function ringScore(w,pts,ox,oy){
+  const W=w.cols,Hh=w.rows,d=w.data,A=12,rr=[G.r-0.17,G.r,G.r+0.17],ro=[G.r+0.8,G.r+1.1];
+  let a=0,an=0,b=0,bn=0;
+  for(let k=0;k<pts.length;k++){
+    const cx=(pts[k][0]+ox)*PXMM,cy=(pts[k][1]+oy)*PXMM;
+    for(let i=0;i<A;i++){
+      const ca=Math.cos(i*Math.PI*2/A),sa=Math.sin(i*Math.PI*2/A);
+      for(let j=0;j<3;j++){const x=Math.round(cx+ca*rr[j]*PXMM),y=Math.round(cy+sa*rr[j]*PXMM);if(x>=0&&y>=0&&x<W&&y<Hh){a+=255-d[y*W+x];an++;}}
+      for(let j=0;j<2;j++){const x=Math.round(cx+ca*ro[j]*PXMM),y=Math.round(cy+sa*ro[j]*PXMM);if(x>=0&&y>=0&&x<W&&y<Hh){b+=255-d[y*W+x];bn++;}}
+    }
+  }
+  return an&&bn?a/an-b/bn:-999;
+}
+function regBlock(w,pts){
+  let best=[0,0],bs=-1e9;
+  const scan=(cx,cy,R,st)=>{for(let oy=cy-R;oy<=cy+R+1e-6;oy+=st)for(let ox=cx-R;ox<=cx+R+1e-6;ox+=st){const v=ringScore(w,pts,ox,oy);if(v>bs){bs=v;best=[ox,oy];}}};
+  const s0=ringScore(w,pts,0,0);
+  scan(0,0,1.6,0.4);scan(best[0],best[1],0.4,0.1);
+  if(bs<s0+2||bs<8)return {off:[0,0],c:Math.max(bs,s0)};
+  return {off:[Math.round(best[0]*100)/100,Math.round(best[1]*100)/100],c:bs};
+}
+function gridPts(g,n){const p=[];for(let c=0;c<n;c++)for(let d=0;d<10;d++)p.push([g.x0+c*g.dx,g.y0+d*g.dy]);return p;}
+function registerAll(w,exam){
+  const o={},idr=regBlock(w,gridPts(G.idCol,ID_DIGITS)),sbr=regBlock(w,gridPts(G.subCol,SUBJ_DIGITS));
+  o.id=idr.off;o.sub=sbr.off;
+  o.ver=[(idr.off[0]+sbr.off[0])/2,(idr.off[1]+sbr.off[1])/2];
+  const a=ansGeom(exam),nq=exam.numQ,no=exam.numOpt;o.ans=[];o.ansC=[];
+  for(let c=0;c<a.cols;c++){
+    const pts=[];
+    for(let q=c*a.rows;q<Math.min(nq,(c+1)*a.rows);q++){const r=q%a.rows;for(let k=0;k<no;k++)pts.push([a.x0+c*a.colW+a.optX+k*a.optDx,a.y0+r*a.rowH]);}
+    const rb=regBlock(w,pts);o.ans.push(rb.off);o.ansC.push(rb.c);
+  }
+  /* ຖັນທີ່ບໍ່ມີວົງພິມໄວ້ (ເຈ້ຍພິມຈຳນວນຂໍ້ໜ້ອຍກວ່າຂໍ້ສອບ): ຄວາມຄົມຂອງເສັ້ນວົງຕ່ຳກວ່າຖັນອື່ນຫຼາຍ */
+  const mx=Math.max.apply(null,o.ansC.concat([0]));o.missing=[];
+  if(mx>=10)o.ansC.forEach((c,i)=>{if(c<mx*0.3)o.missing.push(i);});
+  o.missing.forEach(i=>{o.ans[i]=o.ans.find((v,j)=>o.missing.indexOf(j)<0)||[0,0];});
+  return o;
+}
+function readGrids(bin,OFF){
+  const grab=(g,n,off)=>{const out=[];for(let c=0;c<n;c++){const rs=[];for(let d=0;d<10;d++)rs.push(ratio(bin,g.x0+c*g.dx,g.y0+d*g.dy,0,off));out.push(pickIdx(rs));}return out;};
+  return {id:grab(G.idCol,ID_DIGITS,OFF&&OFF.id),sub:grab(G.subCol,SUBJ_DIGITS,OFF&&OFF.sub)};
 }
 let lastShot=null;
 function gradeAns(exam,ver,ans){
@@ -2132,7 +2178,7 @@ function recognize(canvas,exam){
     const src=keep(cv.imread(canvas));
     let gray=keep(new cv.Mat());cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
     const md=Math.max(gray.cols,gray.rows);
-    if(md>2000){const g2=keep(new cv.Mat()),sc=2000/md;cv.resize(gray,g2,new cv.Size(0,0),sc,sc,cv.INTER_AREA);gray=g2;}
+    if(md>2600){const g2=keep(new cv.Mat()),sc=2600/md;cv.resize(gray,g2,new cv.Size(0,0),sc,sc,cv.INTER_AREA);gray=g2;}
     const quad=findQuad(gray,keep);
     if(!quad)throw new Error('ຫາເຄື່ອງໝາຍມຸມດຳທັງ 4 ບໍ່ເຫັນ — ຖ່າຍໃຫ້ເຫັນເຈ້ຍທັງແຜ່ນ, ແສງພໍ, ວາງເຈ້ຍໃຫ້ຮາບ ແລ້ວລອງໃໝ່');
     const want=String(exam.subjectCode).padStart(SUBJ_DIGITS,'0').split('').map(Number);
@@ -2146,9 +2192,9 @@ function recognize(canvas,exam){
       if(sc===SUBJ_DIGITS)break;
     }
     const no=exam.numOpt,nq=exam.numQ;
-    const readAns=ex2=>{const a=ansGeom(ex2),out=[],rr=[];
+    const readAns=(ex2,OF)=>{const a=ansGeom(ex2),out=[],rr=[];
       for(let q=0;q<nq;q++){const col=Math.floor(q/a.rows),row=q%a.rows,rs=[];
-        for(let o=0;o<no;o++)rs.push(ratio(best.bin,a.x0+col*a.colW+a.optX+o*a.optDx,a.y0+row*a.rowH,a.rIn));
+        for(let o=0;o<no;o++)rs.push(ratio(best.bin,a.x0+col*a.colW+a.optX+o*a.optDx,a.y0+row*a.rowH,a.rIn,OF&&OF.ans[col]));
         rr.push(rs);out.push(pickIdx(rs));}
       return {ans:out,rat:rr,rows:a.rows};};
     const qual=r=>r.ans.reduce((t,v)=>t+(v>=0?1:v===-2?-1:0),0);
@@ -2162,40 +2208,50 @@ function recognize(canvas,exam){
       }
       exam=bestEx;
     }
+    /* ຈັດຕຳແໜ່ງລະອຽດຈາກເສັ້ນວົງທີ່ພິມ ແລ້ວອ່ານຄືນ */
+    let OFF=null,missCols=[];
+    try{
+      OFF=registerAll(best.w,exam);
+      best.gr=readGrids(best.bin,OFF);
+      best.sc=best.gr.sub.reduce((s2,v,i)=>s2+(v===want[i]?1:0),0);
+      rd=readAns(exam,OFF);
+      missCols=OFF.missing.map(c=>{const a=ansGeom(exam);return [c*a.rows+1,Math.min(nq,(c+1)*a.rows)];}).filter(r=>r[0]<=nq);
+    }catch(e){OFF=null;}
     const ans=rd.ans,rat=rd.rat;
     let ver=1,verOk=true;const nv=versionsOf(exam);
     if(nv>1){
-      const vr=[];for(let i=0;i<nv;i++)vr.push(ratio(best.bin,G.ver.x0+i*G.ver.dx,G.ver.y));
+      const vr=[];for(let i=0;i<nv;i++)vr.push(ratio(best.bin,G.ver.x0+i*G.ver.dx,G.ver.y,0,OFF&&OFF.ver));
       const pi=pickIdx(vr);best.gr.verIdx=pi;if(pi>=0)ver=pi+1;else verOk=false;
     }
     const g0=gradeAns(exam,ver,ans);
     const out=document.getElementById('resCanvas');
     cv.imshow(out,best.w);
     lastShot=document.createElement('canvas');lastShot.width=out.width;lastShot.height=out.height;lastShot.getContext('2d').drawImage(out,0,0);
-    drawOverlay(out,Object.assign({},exam,{key:g0.key}),ans,best.gr);
+    drawOverlay(out,Object.assign({},exam,{key:g0.key}),ans,best.gr,OFF);
     best.w.delete();best.bin.delete();
-    return Object.assign({autoRows:autoRows,id:best.gr.id.map(v=>v>=0?v:'?').join(''),subjOk:best.sc,nq:nq,ver:ver,verOk:verOk,nv:nv,ans:ans,gr:best.gr},g0);
+    return Object.assign({missCols:missCols,autoRows:autoRows,id:best.gr.id.map(v=>v>=0?v:'?').join(''),subjOk:best.sc,nq:nq,ver:ver,verOk:verOk,nv:nv,ans:ans,gr:best.gr},g0);
   }finally{mats.forEach(m=>{try{m.delete();}catch(e){}});}
 }
-function drawOverlay(canvas,exam,ans,gr){
+function drawOverlay(canvas,exam,ans,gr,OFF){
+  OFF=OFF||{};const z=[0,0],oa=c=>(OFF.ans&&OFF.ans[c])||z;
   const ctx=canvas.getContext('2d'),R=G.r*PXMM,ag=ansGeom(exam),RA=ag.r*PXMM;
   ctx.lineWidth=2;
   for(let q=0;q<exam.numQ;q++){
     const col=Math.floor(q/ag.rows),row=q%ag.rows,k=exam.key[q],ka=k?k.a:-1;
     for(let o=0;o<exam.numOpt;o++){
-      const x=(ag.x0+col*ag.colW+ag.optX+o*ag.optDx)*PXMM,y=(ag.y0+row*ag.rowH)*PXMM;
+      const of=oa(col),x=(ag.x0+col*ag.colW+ag.optX+o*ag.optDx+of[0])*PXMM,y=(ag.y0+row*ag.rowH+of[1])*PXMM;
       const marked=ans[q]===o||(ans[q]===-2);
       if(ans[q]===o){ctx.fillStyle=ka===o?'rgba(24,128,56,.6)':'rgba(217,48,37,.6)';ctx.beginPath();ctx.arc(x,y,RA,0,7);ctx.fill();}
       if(ka===o&&ans[q]!==o){ctx.strokeStyle='#1a73e8';ctx.beginPath();ctx.arc(x,y,RA+2,0,7);ctx.stroke();}
       void marked;
     }
   }
-  const mark=(g,arr,n)=>arr.forEach((v,c)=>{
-    if(v>=0){ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((g.x0+c*g.dx)*PXMM,(g.y0+v*g.dy)*PXMM,R,0,7);ctx.fill();}
-    else{ctx.strokeStyle='#d93025';ctx.strokeRect((g.x0+c*g.dx-3)*PXMM,(g.y0-3)*PXMM,6*PXMM,48*PXMM);}
-  });
-  mark(G.idCol,gr.id);mark(G.subCol,gr.sub);
-  if(gr.verIdx>=0&&versionsOf(exam)>1){ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((G.ver.x0+gr.verIdx*G.ver.dx)*PXMM,G.ver.y*PXMM,R,0,7);ctx.fill();}
+  const mark=(g,arr,of)=>{of=of||z;arr.forEach((v,c)=>{
+    if(v>=0){ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((g.x0+c*g.dx+of[0])*PXMM,(g.y0+v*g.dy+of[1])*PXMM,R,0,7);ctx.fill();}
+    else{ctx.strokeStyle='#d93025';ctx.strokeRect((g.x0+c*g.dx-3+of[0])*PXMM,(g.y0-3+of[1])*PXMM,6*PXMM,48*PXMM);}
+  });};
+  mark(G.idCol,gr.id,OFF.id);mark(G.subCol,gr.sub,OFF.sub);
+  if(gr.verIdx>=0&&versionsOf(exam)>1){const ov=OFF.ver||z;ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((G.ver.x0+gr.verIdx*G.ver.dx+ov[0])*PXMM,(G.ver.y+ov[1])*PXMM,R,0,7);ctx.fill();}
 }
 
 /* ============================== ສະແກນ: ໜ້າຈໍ ============================== */
@@ -2219,6 +2275,7 @@ function initScan(){
   loadCV().then(()=>{$('#cvMsg').textContent='OpenCV ພ້ອມແລ້ວ ✓';}).catch(e=>{$('#cvMsg').textContent=e.message;});
 }
 let remoteCam=null,popWin=null;
+let liveBest=null;
 let liveTimer=null,liveBusy=false,liveArmed=true,livePrev=null,liveStable=0,liveGone=0;
 const liveCv=document.createElement('canvas');
 function stopCam(){
@@ -2232,7 +2289,7 @@ async function openStream(){
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){const e=new Error('no mediaDevices');e.name='NoMediaDevices';throw e;}
   try{
-    const st=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});
+    const st=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
     try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
       const adv=[];if(cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
       if(cp.exposureMode&&cp.exposureMode.indexOf('continuous')>=0)adv.push({exposureMode:'continuous'});
@@ -2298,6 +2355,11 @@ function liveTick(){
     const src=keep(cv.imread(liveCv)),gray=keep(new cv.Mat());
     cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
     quad=findQuad(gray,keep);
+    if(quad){
+      const lap=keep(new cv.Mat()),mu=keep(new cv.Mat()),sd=keep(new cv.Mat());
+      cv.Laplacian(gray,lap,cv.CV_64F);cv.meanStdDev(lap,mu,sd);
+      var sharp=sd.data64F[0]*sd.data64F[0];
+    }
   }catch(e){quad=null;}
   finally{mats.forEach(m=>{try{m.delete();}catch(e){}});}
   const g=$('#guide'),lm=$('#liveMsg');
@@ -2318,11 +2380,16 @@ function liveTick(){
   if(livePrev)moved=Math.max.apply(null,cur.map((p,i)=>Math.hypot(p[0]-livePrev[i][0],p[1]-livePrev[i][1])));
   livePrev=cur;
   liveStable=moved<0.015?liveStable+1:0;
+  if(liveStable===0)liveBest=null;
+  if(liveStable>=1&&sharp!==undefined&&(!liveBest||sharp>liveBest.sharp)){
+    /* ເກັບພາບທີ່ຄົມທີ່ສຸດໃນຊ່ວງທີ່ຖືນິ່ງ */
+    if(!liveBest)liveBest={cv:document.createElement('canvas'),sharp:0};
+    liveBest.cv.width=v.videoWidth;liveBest.cv.height=v.videoHeight;liveBest.cv.getContext('2d').drawImage(v,0,0);liveBest.sharp=sharp;
+  }
   lm.style.color='';lm.textContent=liveStable>=1?'ເຫັນເຈ້ຍແລ້ວ — ຖືນິ່ງໆ...':'ເຫັນເຈ້ຍ...';
-  if(liveStable>=3){
+  if(liveStable>=3&&liveBest){
     liveBusy=true;liveArmed=false;liveStable=0;
-    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
-    c.getContext('2d').drawImage(v,0,0);
+    const c=liveBest.cv;liveBest=null;
     lm.textContent='ກຳລັງກວດ...';popSay('ກຳລັງກວດ...');
     Promise.resolve(processCanvas(c)).finally(()=>{liveBusy=false;lm.textContent='ກວດແລ້ວ ✓ ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ (ຫຼື ກົດ "ຖ່າຍ ແລະ ກວດດຽວນີ້")';});
   }
@@ -2357,6 +2424,7 @@ function renderInfo(r){
   if(r.subjOk<SUBJ_DIGITS)info.push(['warn',`ລະຫັດວິຊາໃນເຈ້ຍອ່ານຕົງກັບຂໍ້ສອບທີ່ເລືອກພຽງ ${r.subjOk}/${SUBJ_DIGITS} ຫຼັກ — ກວດວ່າເລືອກຂໍ້ສອບຖືກ ຫຼື ຖ່າຍຊັດພໍ`]);
   if(r.id.indexOf('?')>=0)info.push(['warn','ລະຫັດນັກຮຽນອ່ານບໍ່ຄົບ (ບໍ່ທາສີ ຫຼື ທາສີຊ້ອນ) — ພິມແກ້ໃນຊ່ອງດ້ານເທິງ']);
   if(r.nv>1&&!r.verOk)info.push(['warn','ອ່ານ "ຊຸດຂໍ້ສອບ" ບໍ່ໄດ້ (ບໍ່ທາສີ ຫຼື ທາສີຊ້ອນ) — ເລືອກຊຸດດ້ວຍມືໃນຊ່ອງຂ້າງເທິງ (ຕອນນີ້ໃຊ້ຊຸດ 1)']);
+  if(r.missCols&&r.missCols.length)info.push(['warn','⚠ ເຈ້ຍແຜ່ນນີ້ບໍ່ມີວົງຄຳຕອບຂອງຂໍ້ '+r.missCols.map(x=>x[0]+'–'+x[1]).join(', ')+' — ເຈ້ຍອາດພິມຈາກຂໍ້ສອບທີ່ມີຈຳນວນຂໍ້ໜ້ອຍກວ່າ ຫຼື ເລືອກຂໍ້ສອບຜິດ. ຂໍ້ເຫຼົ່ານີ້ນັບເປັນບໍ່ໄດ້ຕອບ (ຄະແນນອາດຕ່ຳກວ່າຈິງ) — ພິມເຈ້ຍໃໝ່ຈາກຂໍ້ສອບນີ້'])
   if(r.autoRows)info.push(['warn','ຮູບແບບເຈ້ຍບໍ່ກົງກັບທີ່ບັນທຶກໄວ້ — ລະບົບປັບເປັນ '+r.autoRows+' ແຖວຕໍ່ຖັນ ໂດຍອັດຕະໂນມັດ. ໃຫ້ເຂົ້າ "ຂໍ້ສອບ → ເຈ້ຍຄຳຕອບ → ບັນທຶກຮູບແບບກັບຂໍ້ສອບ" ເພື່ອບໍ່ໃຫ້ເກີດຊ້ຳ']);
   if(r.blank.length)info.push(['warn','ບໍ່ໄດ້ຕອບ: ຂໍ້ '+r.blank.join(', ')]);
   if(r.multi.length)info.push(['warn','ທາສີຫຼາຍວົງ (ນັບ 0 ຄະແນນ): ຂໍ້ '+r.multi.join(', ')]);
