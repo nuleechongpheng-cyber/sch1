@@ -60,7 +60,19 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .camwrap{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}
 .camwrap video{width:100%;display:block;max-height:60vh;object-fit:contain}
-.guide{position:absolute;inset:6% 18%;border:2px dashed rgba(255,255,255,.8);border-radius:6px;pointer-events:none}
+.guide{position:absolute;left:50%;top:50%;height:72%;aspect-ratio:210/297;max-width:94%;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.85);border-radius:6px;pointer-events:none}
+.camwrap.full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;height:100vh;height:100dvh}
+.camwrap.full video{width:100%;height:100%;max-height:none;object-fit:cover}
+.camTop,.camBot{position:absolute;left:0;right:0;display:none;z-index:3;pointer-events:none}
+.camwrap.full .camTop,.camwrap.full .camBot{display:flex}
+.camTop{top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 24px;background:linear-gradient(#000c,#0000);align-items:flex-start;gap:8px}
+.camBot{bottom:0;padding:24px 10px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(#0000,#000c);flex-direction:column;align-items:center;gap:8px}
+.camMsg{flex:1;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000}
+.camRes{color:#fff;background:rgba(24,128,56,.85);border-radius:8px;padding:6px 12px;font-size:16px;text-align:center;display:none}
+.camX{pointer-events:auto;border:0;border-radius:50%;width:42px;height:42px;font-size:22px;background:rgba(255,255,255,.9);color:#000}
+.camZ{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(320px,90%)}.camZ[hidden]{display:none}.camZ input{flex:1}.camZ button{border:0;border-radius:50%;width:38px;height:38px;font-size:22px;background:rgba(255,255,255,.9);color:#000}
+.camShot{pointer-events:auto;border:4px solid #fff;border-radius:50%;width:70px;height:70px;background:rgba(255,255,255,.35)}
+.camShot:active{background:#fff}
 .guide.ok{border-style:solid;border-color:#34a853;box-shadow:0 0 0 3px rgba(52,168,83,.55)}
 #resCanvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;margin-top:8px}
 .warn{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:13px}
@@ -306,7 +318,7 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
       <button class="btn" id="btnCam">ເປີດກ້ອງສົດ</button>
       <button class="btn pri" id="btnCap" disabled>ຖ່າຍ ແລະ ກວດດຽວນີ້</button>
     </div>
-    <div class="camwrap" id="camWrap" hidden><video id="cam" playsinline muted autoplay></video><canvas id="camOv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="guide" id="guide"></div></div>
+    <div class="camwrap" id="camWrap" hidden><video id="cam" playsinline muted autoplay></video><canvas id="camOv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="guide" id="guide"></div><div class="camTop"><div class="camMsg" id="camMsg"></div><button class="camX" id="camX" type="button">✕</button></div><div class="camBot"><div class="camRes" id="camRes"></div><div class="camZ" id="camZ" hidden><button type="button" id="camZm">−</button><input type="range" id="camZr" min="0" max="1" step="0.01" value="0"><button type="button" id="camZp">+</button></div><button class="camShot" id="camShot" type="button" aria-label="ຖ່າຍ"></button></div></div>
     <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="autoScan" checked style="width:auto"> ກວດອັດຕະໂນມັດເມື່ອກ້ອງເຫັນເຈ້ຍນິ່ງ (ກອບຂຽວ = ພ້ອມກວດ)</label>
     <div id="liveMsg" class="hint"></div>
     <div class="hint">ຖ່າຍໃຫ້ເຫັນເຈ້ຍທັງແຜ່ນ ລວມທັງສີ່ມຸມດຳ, ແສງພໍ, ວາງເຈ້ຍຮາບ. ໃນມືຖື ກົດ "ຖ່າຍຮູບດ້ວຍກ້ອງ"; ໃນຄອມ ກົດ "ເລືອກໄຟລ໌ຮູບຈາກເຄື່ອງ" (ຮູບທີ່ຖ່າຍ ຫຼື ສະແກນເປັນ JPG/PNG) — ກ້ອງສົດອາດໃຊ້ບໍ່ໄດ້ໃນບາງເຄື່ອງ</div>
@@ -2191,6 +2203,13 @@ function recognize(canvas,exam){
       else{w.delete();bin.delete();}
       if(sc===SUBJ_DIGITS)break;
     }
+    if(best.sc<SUBJ_DIGITS){
+      /* ລະຫັດວິຊາໃນເຈ້ຍບໍ່ກົງກັບວິຊາທີ່ເລືອກ → ບໍ່ສະແກນ */
+      const rc=best.gr.sub.map(v=>v>=0?v:'?').join('');
+      best.w.delete();best.bin.delete();
+      const er=new Error('ບໍ່ສະແກນ — ລະຫັດວິຊາໃນເຈ້ຍແມ່ນ "'+rc+'" ແຕ່ວິຊາທີ່ເລືອກແມ່ນ "'+want.join('')+'". ເລືອກວິຊາ/ຂໍ້ສອບໃຫ້ຖືກກັບເຈ້ຍ (ຫຼື ຖ່າຍໃຫ້ຊັດຂຶ້ນ) ແລ້ວສະແກນໃໝ່');
+      er.subjMismatch=true;throw er;
+    }
     const no=exam.numOpt,nq=exam.numQ;
     const readAns=(ex2,OF)=>{const a=ansGeom(ex2),out=[],rr=[];
       for(let q=0;q<nq;q++){const col=Math.floor(q/a.rows),row=q%a.rows,rs=[];
@@ -2238,6 +2257,7 @@ function drawOverlay(canvas,exam,ans,gr,OFF){
   ctx.lineWidth=2;
   for(let q=0;q<exam.numQ;q++){
     const col=Math.floor(q/ag.rows),row=q%ag.rows,k=exam.key[q],ka=k?k.a:-1;
+    if(OFF.missing&&OFF.missing.indexOf(col)>=0)continue;
     for(let o=0;o<exam.numOpt;o++){
       const of=oa(col),x=(ag.x0+col*ag.colW+ag.optX+o*ag.optDx+of[0])*PXMM,y=(ag.y0+row*ag.rowH+of[1])*PXMM;
       const marked=ans[q]===o||(ans[q]===-2);
@@ -2255,7 +2275,7 @@ function drawOverlay(canvas,exam,ans,gr,OFF){
 }
 
 /* ============================== ສະແກນ: ໜ້າຈໍ ============================== */
-let curExam=null,lastRes=null,computedScore=0,stream=null;
+let camZoomCap=null,curExam=null,lastRes=null,computedScore=0,stream=null;
 async function getExamFull(id){
   try{
     const j=await api('getExam',{examId:id,noImg:true});examCache[id]=j.exam;
@@ -2282,18 +2302,20 @@ function stopCam(){
   if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   if(remoteCam){remoteCam=null;try{if(popWin&&!popWin.closed)popWin.close();}catch(e){}popWin=null;}
-  $('#camWrap').hidden=true;$('#btnCap').disabled=true;$('#btnCam').textContent='ເປີດກ້ອງສົດ';
+  $('#camWrap').hidden=true;$('#camWrap').classList.remove('full');document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}$('#btnCap').disabled=true;$('#btnCam').textContent='ເປີດກ້ອງສົດ';
   $('#guide').classList.remove('ok');
 }
 async function openStream(){
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){const e=new Error('no mediaDevices');e.name='NoMediaDevices';throw e;}
   try{
-    const st=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
+    const st=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
     try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
       const adv=[];if(cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
       if(cp.exposureMode&&cp.exposureMode.indexOf('continuous')>=0)adv.push({exposureMode:'continuous'});
-      if(adv.length)await tr.applyConstraints({advanced:adv});}catch(e){}
+      if(cp.whiteBalanceMode&&cp.whiteBalanceMode.indexOf('continuous')>=0)adv.push({whiteBalanceMode:'continuous'});
+      if(adv.length)await tr.applyConstraints({advanced:adv});
+      if(cp.zoom&&cp.zoom.max>cp.zoom.min){camZoomCap=cp.zoom;await tr.applyConstraints({advanced:[{zoom:cp.zoom.min}]});}else camZoomCap=null;}catch(e){}
     return st;
   }
   catch(e){
@@ -2315,7 +2337,10 @@ $('#btnCam').onclick=async()=>{
     lm.style.color='';lm.textContent='ກຳລັງເປີດກ້ອງ...';
     stream=await openStream();
     const v=$('#cam');v.srcObject=stream;await v.play();
-    $('#camWrap').hidden=false;$('#btnCap').disabled=false;$('#btnCam').textContent='ປິດກ້ອງ';
+    $('#camWrap').hidden=false;$('#camWrap').classList.add('full');document.body.style.overflow='hidden';
+    try{const cw=$('#camWrap');if(cw.requestFullscreen&&!window.matchMedia('(display-mode: standalone)').matches)cw.requestFullscreen().catch(function(){});}catch(e){}
+    $('#camZ').hidden=!camZoomCap;$('#camZr').value=0;
+    $('#btnCap').disabled=false;$('#btnCam').textContent='ປິດກ້ອງ';
     liveBusy=false;liveArmed=true;livePrev=null;liveStable=0;liveGone=0;
     loadCV().catch(()=>{});
     liveTimer=setInterval(liveTick,450);
@@ -2327,7 +2352,7 @@ function drawCamOv(quad,w,h,okc){
   const W=ov.clientWidth,H=ov.clientHeight;if(ov.width!==W)ov.width=W;if(ov.height!==H)ov.height=H;
   const x=ov.getContext('2d');x.clearRect(0,0,W,H);
   if(!quad||!v.videoWidth)return;
-  const sc=Math.min(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*sc)/2,oy=(H-v.videoHeight*sc)/2,k=sc*v.videoWidth/w;
+  const cov=$('#camWrap').classList.contains('full'),sc=cov?Math.max(W/v.videoWidth,H/v.videoHeight):Math.min(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*sc)/2,oy=(H-v.videoHeight*sc)/2,k=sc*v.videoWidth/w;
   x.lineWidth=3;x.strokeStyle=okc?'#34a853':'#fbbc04';x.fillStyle=okc?'rgba(52,168,83,.15)':'rgba(251,188,4,.12)';
   x.beginPath();quad.forEach((p,i)=>{const px=ox+p[0]*k,py=oy+p[1]*k;if(i)x.lineTo(px,py);else x.moveTo(px,py);});x.closePath();x.fill();x.stroke();
 }
@@ -2391,11 +2416,31 @@ function liveTick(){
     liveBusy=true;liveArmed=false;liveStable=0;
     const c=liveBest.cv;liveBest=null;
     lm.textContent='ກຳລັງກວດ...';popSay('ກຳລັງກວດ...');
-    Promise.resolve(processCanvas(c)).finally(()=>{liveBusy=false;lm.textContent='ກວດແລ້ວ ✓ ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ (ຫຼື ກົດ "ຖ່າຍ ແລະ ກວດດຽວນີ້")';});
+    Promise.resolve(processCanvas(c)).finally(()=>{liveBusy=false;lm.textContent=lastRes?'ກວດແລ້ວ ✓ ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ (ຫຼື ກົດ "ຖ່າຍ ແລະ ກວດດຽວນີ້")':'ບໍ່ສະແກນ — ເບິ່ງຂໍ້ຄວາມສີແດງລຸ່ມຈໍ';});
   }
 }
 
-function popSay(){}
+function popSay(t,done,bad){const r=$('#camRes');if(!r)return;if(done){r.textContent=t;r.style.background=bad?'rgba(217,48,37,.92)':'rgba(24,128,56,.85)';r.style.display='block';}else r.style.display='none';}
+(function(){
+  const lm=$('#liveMsg'),cm=$('#camMsg');
+  new MutationObserver(function(){cm.textContent=lm.textContent;cm.style.color=lm.style.color&&lm.style.color.indexOf('b45309')>=0?'#fbbc04':(lm.style.color?'#ff8a80':'#fff');}).observe(lm,{childList:true,characterData:true,subtree:true,attributes:true});
+  $('#camX').onclick=function(){if(stream||remoteCam){stopCam();lm.textContent='';}};
+  function setZ(f){f=Math.max(0,Math.min(1,f));$('#camZr').value=f;try{const tr=stream&&stream.getVideoTracks()[0];if(tr&&camZoomCap)tr.applyConstraints({advanced:[{zoom:camZoomCap.min+(camZoomCap.max-camZoomCap.min)*f}]}).catch(function(){});}catch(e){}}
+  $('#camZr').oninput=function(){setZ(+this.value);};
+  $('#camZm').onclick=function(){setZ(+$('#camZr').value-0.1);};
+  $('#camZp').onclick=function(){setZ(+$('#camZr').value+0.1);};
+  $('#camShot').onclick=function(){$('#btnCap').click();};
+  /* ແຕະໜ້າຈໍເພື່ອໂຟກັສ */
+  $('#cam').addEventListener('click',function(ev){
+    try{
+      const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;
+      const cp=tr.getCapabilities?tr.getCapabilities():{};
+      if(cp.focusMode&&cp.focusMode.indexOf('single-shot')>=0){
+        tr.applyConstraints({advanced:[{focusMode:'single-shot'}]}).then(function(){setTimeout(function(){if(cp.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){});},1200);}).catch(function(){});
+      }
+    }catch(e){}
+  });
+})();
 $('#btnCap').onclick=()=>{
   const v=remoteCam?remoteCam.cv:$('#cam');if(!v.videoWidth)return;
   const c=document.createElement('canvas');
@@ -2417,7 +2462,11 @@ async function processCanvas(c){
     const r=recognize(c,curExam);
     showResult(r);m.textContent='ກວດສຳເລັດ';
     popSay('ລະຫັດ '+r.id+' · ຄະແນນ '+r.score+'/'+r.max+(r.nv>1?' · ຊຸດ '+r.ver:'')+' — ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ',true);
-  }catch(e){m.textContent=e.message;}
+  }catch(e){
+    m.textContent=e.message;
+    if(e.subjMismatch){$('#resCard').hidden=true;lastRes=null;popSay(e.message,true,true);}
+    else popSay('',false);
+  }
 }
 function renderInfo(r){
   const info=[];
