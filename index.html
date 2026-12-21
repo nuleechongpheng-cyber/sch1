@@ -58,6 +58,10 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chip{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.teacher .adm{display:none!important}
+body.pm header,body.pm main{display:none}
+#parentView{display:none;max-width:900px;margin:0 auto;padding:12px}
+body.pm #parentView{display:block}
 .camwrap{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}
 .camwrap video{width:100%;display:block;max-height:60vh;object-fit:contain}
 .guide{position:absolute;inset:6% 18%;border:2px dashed rgba(255,255,255,.85);border-radius:6px;pointer-events:none}
@@ -178,7 +182,7 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
     <div id="connMsg" class="msg"></div>
   </div>
 
-  <div class="card">
+  <div class="card adm">
     <h2>2. ວິຊາ</h2>
     <div class="grid">
       <div><label>ລະຫັດວິຊາ (ຕົວເລກ 4 ຫຼັກ)</label><input id="sjCode" inputmode="numeric" maxlength="4" placeholder="1001"></div>
@@ -190,7 +194,7 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
     <div class="hint">ກົດ "ແກ້ໄຂ" ເພື່ອປ່ຽນຊື່/ຊັ້ນ (ລະຫັດວິຊາປ່ຽນບໍ່ໄດ້ — ຖ້າຜິດໃຫ້ລຶບແລ້ວເພີ່ມໃໝ່). ການລຶບວິຊາບໍ່ລຶບແຖບຄະແນນ Scores_xxx ໃນ Sheet.</div>
   </div>
 
-  <div class="card">
+  <div class="card adm">
     <h2>3. ລາຍຊື່ນັກຮຽນ</h2>
     <div class="hint">ແຕ່ລະແຖວ: ລະຫັດນັກຮຽນ (6 ຫຼັກ), ຊື່, ນາມສະກຸນ, ຫ້ອງ, ຊັ້ນ, ເພດ (ຍິງ/ຊາຍ), ຕ່າງດ້າວ (ໃສ່ ແມ່ນ ຖ້າເປັນ) — ຄັ່ນດ້ວຍ , ຫຼື Tab (ຄັດລອກຈາກ Excel ມາວາງໄດ້ເລີຍ)</div>
     <input type="file" id="stFile" accept=".csv,.txt,.tsv">
@@ -199,7 +203,38 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
     <div id="stMsg" class="msg"></div>
   </div>
 
-  <div class="card">
+  <div class="card adm" id="tcCard" hidden>
+    <h2>5. ບັນຊີຄູ (ຄູແຕ່ລະຄົນເຫັນສະເພາະວິຊາຂອງຕົນ)</h2>
+    <div class="hint">ສ້າງລະຫັດຜ່ານໃຫ້ຄູແຕ່ລະຄົນ ແລະ ເລືອກວິຊາທີ່ຄູນັ້ນສອນ. ຄູທີ່ເຂົ້າດ້ວຍລະຫັດຂອງຕົນຈະເຫັນ ແລະ ສະແກນ/ບັນທຶກຄະແນນໄດ້ສະເພາະວິຊາເຫຼົ່ານັ້ນ ແລະ ບໍ່ສາມາດແກ້ວິຊາ/ລາຍຊື່ນັກຮຽນ ຫຼື ເບິ່ງຂອງຄູອື່ນ.</div>
+    <div class="grid">
+      <div><label>ຊື່ຄູ</label><input id="tcName" placeholder="ຄູ ສົມຊາຍ"></div>
+      <div><label>ລະຫັດຜ່ານຂອງຄູ (ຢ່າງໜ້ອຍ 6 ຕົວ, ບໍ່ຊ້ຳກັບຜູ້ອື່ນ)</label><input id="tcKey" autocomplete="off" placeholder="ຕົວຢ່າງ somchai2026"></div>
+    </div>
+    <div class="grid">
+      <div><label>ຄູປະຈຳຫ້ອງ — ຊັ້ນ (ບໍ່ເປັນ = ປ່ອຍ "-")</label><select id="tcHrGrade"></select></div>
+      <div><label>ຄູປະຈຳຫ້ອງ — ຫ້ອງ</label><select id="tcHrCls"></select></div>
+    </div>
+    <div class="hint">ຄູປະຈຳຫ້ອງເບິ່ງຄະແນນທຸກວິຊາຂອງນັກຮຽນໃນຫ້ອງຕົນໄດ້ (ອ່ານຢ່າງດຽວ) ໃນແຖບ "ຄະແນນ".</div>
+    <label>ວິຊາທີ່ຮັບຜິດຊອບ</label>
+    <div id="tcSubs" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px"></div>
+    <button class="btn pri" id="btnTcSave">ບັນທຶກຄູ</button>
+    <button class="btn" id="btnTcCancel" hidden>ຍົກເລີກການແກ້ໄຂ</button>
+    <div id="tcList" style="margin-top:8px"></div>
+    <div id="tcMsg" class="msg"></div>
+  </div>
+
+  <div class="card adm" id="plCard" hidden>
+    <h2>6. ລິ້ງໃຫ້ຜູ້ປົກຄອງເບິ່ງຄະແນນ</h2>
+    <div class="hint">ຜູ້ປົກຄອງເປີດລິ້ງ ແລ້ວໃສ່ລະຫັດນັກຮຽນຂອງລູກ ຈຶ່ງເຫັນສະເພາະຄະແນນຂອງລູກຕົນ ບໍ່ເຫັນນັກຮຽນຄົນອື່ນ.</div>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plOn" style="width:auto"> ເປີດໃຊ້ລິ້ງຜູ້ປົກຄອງ</label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plName" style="width:auto"> ຕ້ອງໃສ່ຊື່ນັກຮຽນຄູ່ກັບລະຫັດ (ປອດໄພກວ່າ — ປ້ອງກັນການເດົາລະຫັດ)</label>
+    <button class="btn pri" id="btnPlSave">ບັນທຶກ</button>
+    <button class="btn" id="btnPlRegen">ສ້າງລິ້ງໃໝ່ (ລິ້ງເກົ່າໃຊ້ບໍ່ໄດ້)</button>
+    <div id="plBox" hidden style="margin-top:8px"><label>ລິ້ງທີ່ສົ່ງໃຫ້ຜູ້ປົກຄອງ</label><input id="plUrl" readonly><button class="btn" id="btnPlCopy">ຄັດລອກລິ້ງ</button></div>
+    <div id="plMsg" class="msg"></div>
+  </div>
+
+  <div class="card adm">
     <h2>4. ຈັດການນັກຮຽນ (ແກ້ໄຂ / ລຶບ)</h2>
     <div class="grid">
       <div><label>ຄົ້ນຫາ (ລະຫັດ ຫຼື ຊື່)</label><input id="smQ" placeholder="ພິມເພື່ອຄົ້ນຫາ"></div>
@@ -347,6 +382,13 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
 
 <!-- ===================== ຄະແນນ ===================== -->
 <section id="t-res">
+  <div class="card" id="hrCard" hidden>
+    <h2>ຄະແນນຫ້ອງຂອງຂ້ອຍ <span id="hrTitle" class="hint"></span></h2>
+    <div class="grid"><div><label>ຮອບສອບ</label><select id="hrRound"></select></div></div>
+    <div id="hrTable" class="scroll" style="margin-top:8px"></div>
+    <div id="hrLinkBox" style="margin-top:8px"><label>ລິ້ງສົ່ງໃຫ້ຜູ້ປົກຄອງ (ໃຫ້ຜູ້ປົກຄອງໃສ່ລະຫັດນັກຮຽນຂອງລູກ)</label><input id="hrUrl" readonly><button class="btn" id="btnHrCopy">ຄັດລອກລິ້ງ</button><div id="hrLinkMsg" class="hint"></div></div>
+    <div id="hrMsg" class="msg"></div>
+  </div>
   <div class="card">
     <h2>ເບິ່ງຄະແນນລາຍເດືອນ</h2>
     <div class="chips" id="rsChips"></div>
@@ -384,7 +426,7 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
       <button class="btn pri" id="btnMeSave">ບັນທຶກຄະແນນ</button>
     </div>
     <div id="meMsg" class="msg"></div>
-    <details style="margin-top:10px"><summary><b>ຕັ້ງ / ປ່ຽນລະຫັດຜູ້ດູແລ</b> <span id="pinState" class="hint"></span></summary>
+    <details class="adm" style="margin-top:10px"><summary><b>ຕັ້ງ / ປ່ຽນລະຫັດຜູ້ດູແລ</b> <span id="pinState" class="hint"></span></summary>
       <div class="grid">
         <div><label>ລະຫັດເກົ່າ (ຖ້າມີ)</label><input id="pinOld" type="password" autocomplete="off"></div>
         <div><label>ລະຫັດໃໝ່ (ຢ່າງໜ້ອຍ 4 ຕົວ, ວ່າງ = ຍົກເລີກ)</label><input id="pinNew" type="password" autocomplete="off"></div>
@@ -410,6 +452,17 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
   </div>
 </section>
 </main>
+<div id="parentView">
+  <div class="card">
+    <h2 id="pvSchool">ເບິ່ງຄະແນນນັກຮຽນ</h2>
+    <label>ລະຫັດນັກຮຽນຂອງລູກ</label><input id="pvId" inputmode="numeric" maxlength="12" placeholder="ລະຫັດນັກຮຽນ">
+    <div id="pvNameRow" hidden><label>ຊື່ນັກຮຽນ (ຊື່ຈິງ ບໍ່ລວມນາມສະກຸນ)</label><input id="pvName"></div>
+    <button class="btn pri" id="btnPv">ເບິ່ງຄະແນນ</button>
+    <div id="pvMsg" class="msg"></div>
+  </div>
+  <div class="card" id="pvRes" hidden></div>
+</div>
+
 
 <!-- ໜ້າຕ່າງພິມຂໍ້ສອບ -->
 <div id="paperModal">
@@ -569,6 +622,8 @@ const roundLabel=k=>(ROUNDS.find(r=>r.key===k)||{}).label||k;
 const LS={m:{},get:function(k){try{var v=window.localStorage.getItem(k);return v===null?(this.m[k]===undefined?null:this.m[k]):v;}catch(e){return this.m[k]===undefined?null:this.m[k];}},set:function(k,v){this.m[k]=v;try{window.localStorage.setItem(k,v);}catch(e){}}};
 let cfg=JSON.parse(LS.get('omr_cfg')||'{}');
 let DB=JSON.parse(LS.get('omr_db')||'null')||{students:[],subjects:[],exams:[]};
+const PQ=new URLSearchParams(location.search),PTOKEN=String(window.__P||PQ.get('p')||'').replace(/[^A-Za-z0-9]/g,'');
+if(PTOKEN){cfg={url:PQ.get('u')||''};document.body.classList.add('pm');}
 let EX={questions:[],layout:{}};
 const examCache={};
 
@@ -746,7 +801,7 @@ $('#bkFile').onchange=async ev=>{
   try{if(!confirm('ກູ້ຄືນຈະແທນທີ່ຂໍ້ມູນໃນເຄື່ອງນີ້ທັງໝົດ. ຕໍ່ໄປບໍ?'))return;await ldbImport(await f.text());await loadInit();say($('#connMsg'),'ກູ້ຄືນຂໍ້ມູນສຳເລັດ');}catch(e){say($('#connMsg'),e.message,false);}
   ev.target.value='';
 };
-$('#btnLogout').onclick=()=>{clearLocalData();setSchoolName('');cfg={};try{showLocalUI();}catch(e){}LS.set('omr_cfg','{}');$('#cfgKey').value='';$('#cfgUrl').value='';say($('#connMsg'),'ອອກຈາກລະບົບແລ້ວ');};
+$('#btnLogout').onclick=()=>{clearLocalData();ROLE='root';document.body.classList.remove('teacher');$('#tcCard').hidden=true;$('#plCard').hidden=true;$('#hrCard').hidden=true;setSchoolName('');cfg={};try{showLocalUI();}catch(e){}LS.set('omr_cfg','{}');$('#cfgKey').value='';$('#cfgUrl').value='';say($('#connMsg'),'ອອກຈາກລະບົບແລ້ວ');};
 function setSchoolName(n){
   let b=document.getElementById('schoolTag');
   if(!b){const h=document.querySelector('header');if(!h)return;b=document.createElement('div');b.id='schoolTag';b.style.cssText='font-size:13px;opacity:.95;padding:0 12px 4px';h.appendChild(b);}
@@ -756,6 +811,126 @@ function clearLocalData(){
   try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k==='omr_db'||k.indexOf('omr_ex_')===0))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}
   LS.m={};DB={students:[],subjects:[],exams:[]};for(const k in examCache)delete examCache[k];
 }
+let ROLE='root',TC_LIST=[],TC_OLD='',HOMEROOM=null,HR=null;
+async function loadTeachers(){
+  try{const j=await api('getTeachers');TC_LIST=j.teachers||[];renderTeachers();}catch(e){say($('#tcMsg'),e.message,false);}
+}
+function fillHr(g,c){
+  const gs=[...new Set(DB.students.map(x=>x.grade).filter(Boolean))].sort(natCmp),cs=[...new Set(DB.students.map(x=>x.cls).filter(Boolean))].sort(natCmp);
+  $('#tcHrGrade').innerHTML='<option value="">-</option>'+gs.map(x=>'<option>'+esc(x)+'</option>').join('');
+  $('#tcHrCls').innerHTML='<option value="">-</option>'+cs.map(x=>'<option>'+esc(x)+'</option>').join('');
+  $('#tcHrGrade').value=g||'';$('#tcHrCls').value=c||'';
+}
+function renderTeachers(){
+  fillHr($('#tcHrGrade').value,$('#tcHrCls').value);
+  $('#tcSubs').innerHTML=DB.subjects.map(x=>'<label style="display:inline-flex;align-items:center;gap:4px;margin:0"><input type="checkbox" class="tcSub" value="'+esc(x.code)+'" style="width:auto"> '+esc(x.code+' '+x.name)+'</label>').join('')||'<span class="hint">ຍັງບໍ່ມີວິຊາ — ເພີ່ມວິຊາໃນຂໍ້ 2 ກ່ອນ</span>';
+  const nm={};DB.subjects.forEach(x=>{nm[x.code]=x.name;});
+  $('#tcList').innerHTML=TC_LIST.length?'<table><thead><tr><th>ຊື່ຄູ</th><th>ລະຫັດຜ່ານ</th><th>ວິຊາ</th><th>ປະຈຳຫ້ອງ</th><th></th></tr></thead><tbody>'+TC_LIST.map((t,i)=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.key)+'</td><td>'+esc(t.subjects.map(c=>c+' '+(nm[c]||'')).join(', '))+'</td><td>'+(t.homeroom?esc((t.homeroom.grade||'')+' ຫ້ອງ '+(t.homeroom.cls||'')):'-')+'</td><td><button class="btn" data-tce="'+i+'">ແກ້ໄຂ</button> <button class="btn" data-tcd="'+i+'">ລຶບ</button></td></tr>').join('')+'</tbody></table>':'<div class="hint">ຍັງບໍ່ມີບັນຊີຄູ</div>';
+}
+$('#tcList').onclick=async ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.tce!==undefined){
+    const t=TC_LIST[+b.dataset.tce];TC_OLD=t.key;$('#tcName').value=t.name;$('#tcKey').value=t.key;
+    document.querySelectorAll('.tcSub').forEach(c=>{c.checked=t.subjects.indexOf(c.value)>=0;});
+    fillHr(t.homeroom&&t.homeroom.grade,t.homeroom&&t.homeroom.cls);
+    $('#btnTcCancel').hidden=false;$('#tcName').focus();
+  }else if(b.dataset.tcd!==undefined){
+    const t=TC_LIST[+b.dataset.tcd];if(!confirm('ລຶບບັນຊີຄູ "'+t.name+'"? (ຂໍ້ມູນຄະແນນບໍ່ຖືກລຶບ)'))return;
+    try{await api('deleteTeacher',{tkey:t.key});say($('#tcMsg'),'ລຶບແລ້ວ');await loadTeachers();}catch(e){say($('#tcMsg'),e.message,false);}
+  }
+};
+function tcReset(){TC_OLD='';fillHr('','');$('#tcName').value='';$('#tcKey').value='';document.querySelectorAll('.tcSub').forEach(c=>{c.checked=false;});$('#btnTcCancel').hidden=true;}
+$('#btnTcCancel').onclick=tcReset;
+$('#btnTcSave').onclick=async()=>{
+  const m=$('#tcMsg');
+  const subs=[...document.querySelectorAll('.tcSub')].filter(c=>c.checked).map(c=>c.value);
+  try{
+    await api('saveTeachers',{teacher:{name:$('#tcName').value.trim(),key:$('#tcKey').value.trim(),oldKey:TC_OLD,subjects:subs,homeroom:{grade:$('#tcHrGrade').value,cls:$('#tcHrCls').value}}});
+    say(m,'ບັນທຶກຄູແລ້ວ ✓ — ໃຫ້ຄູໃຊ້ລະຫັດຜ່ານນີ້ເຂົ້າລະບົບ');tcReset();await loadTeachers();
+  }catch(e){say(m,e.message,false);}
+};
+/* ===== ລິ້ງຜູ້ປົກຄອງ ===== */
+function parentUrl(j){
+  if(!j||!j.token)return '';
+  if(cfg.url&&!(window.google&&google.script&&google.script.run))return location.href.split('#')[0].split('?')[0]+'?p='+j.token+'&u='+encodeURIComponent(cfg.url);
+  return (j.execUrl||'')+'?p='+j.token;
+}
+async function loadParentLink(){
+  try{
+    const j=await api('getParentLink');
+    $('#plOn').checked=!!j.on;$('#plName').checked=!!j.needName;
+    const u=j.on?parentUrl(j):'';$('#plBox').hidden=!u;$('#plUrl').value=u;
+  }catch(e){say($('#plMsg'),e.message,false);}
+}
+async function savePl(regen){
+  const m=$('#plMsg');
+  if(regen&&!confirm('ສ້າງລິ້ງໃໝ່? ລິ້ງເກົ່າທີ່ສົ່ງໃຫ້ຜູ້ປົກຄອງແລ້ວຈະໃຊ້ບໍ່ໄດ້'))return;
+  try{
+    const j=await api('setParentLink',{on:$('#plOn').checked||!!regen,needName:$('#plName').checked,regen:!!regen});
+    say(m,'ບັນທຶກແລ້ວ ✓');$('#plOn').checked=!!j.on;const u=j.on?parentUrl(j):'';$('#plBox').hidden=!u;$('#plUrl').value=u;
+  }catch(e){say(m,e.message,false);}
+}
+$('#btnPlSave').onclick=()=>savePl(false);
+$('#btnPlRegen').onclick=()=>savePl(true);
+function copyText(inp,msgEl){
+  inp.select();
+  try{navigator.clipboard.writeText(inp.value).then(()=>say(msgEl,'ຄັດລອກແລ້ວ ✓'),()=>{document.execCommand('copy');say(msgEl,'ຄັດລອກແລ້ວ ✓');});}catch(e){try{document.execCommand('copy');say(msgEl,'ຄັດລອກແລ້ວ ✓');}catch(e2){}}
+}
+$('#btnPlCopy').onclick=()=>copyText($('#plUrl'),$('#plMsg'));
+$('#btnHrCopy').onclick=()=>copyText($('#hrUrl'),$('#hrLinkMsg'));
+
+/* ===== ຄູປະຈຳຫ້ອງ: ຄະແນນທັງຫ້ອງ ===== */
+async function loadHomeroom(){
+  const m=$('#hrMsg');
+  try{
+    HR=await api('getClassScores');
+    $('#hrTitle').textContent='('+(HR.grade||'')+' ຫ້ອງ '+(HR.cls||'')+')';
+    const cur=$('#hrRound').value;
+    $('#hrRound').innerHTML=HR.rounds.map(r=>'<option value="'+r.key+'">'+esc(r.label)+'</option>').join('');
+    if(cur)$('#hrRound').value=cur;
+    renderHomeroom();
+  }catch(e){say(m,e.message,false);}
+  try{const j=await api('getParentLink');const u=j.on?parentUrl(j):'';$('#hrUrl').value=u;$('#btnHrCopy').hidden=!u;$('#hrLinkMsg').textContent=u?'':'ຜູ້ດູແລໂຮງຮຽນຍັງບໍ່ໄດ້ເປີດລິ້ງຜູ້ປົກຄອງ';}catch(e){$('#hrLinkBox').hidden=true;}
+}
+function renderHomeroom(){
+  if(!HR)return;
+  const ri=HR.rounds.findIndex(r=>r.key===$('#hrRound').value);const k=ri<0?0:ri;
+  const subs=HR.subjects;
+  const rows=HR.students.slice().sort((a,b)=>natCmp(a.id,b.id)).map(s=>{
+    const vals=subs.map(sj=>{const a=(HR.data[sj.code]||{})[s.id];const v=a?a[k]:null;return v===null||v===undefined?null:v;});
+    const got=vals.filter(v=>v!==null),tot=got.reduce((x,y)=>x+y,0);
+    return {s:s,vals:vals,tot:got.length?tot:null,avg:got.length?tot/got.length:null};
+  });
+  const ranked=rows.filter(r=>r.tot!==null).map(r=>r.tot).sort((a,b)=>b-a);
+  const f=x=>x===null?'-':(Math.round(x*100)/100);
+  $('#hrTable').innerHTML='<table><thead><tr><th>ລະຫັດ</th><th>ຊື່</th>'+subs.map(x=>'<th>'+esc(x.name||x.code)+'</th>').join('')+'<th>ລວມ</th><th>ສະເລ່ຍ</th><th>ອັນດັບ</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r.s.id)+'</td><td>'+esc(r.s.first+' '+r.s.last)+'</td>'+r.vals.map(v=>'<td>'+f(v)+'</td>').join('')+'<td>'+f(r.tot)+'</td><td>'+f(r.avg)+'</td><td>'+(r.tot===null?'-':ranked.indexOf(r.tot)+1)+'</td></tr>').join('')+'</tbody></table>'+(rows.length?'':'<div class="hint">ບໍ່ພົບນັກຮຽນໃນຫ້ອງນີ້</div>');
+}
+$('#hrRound').onchange=renderHomeroom;
+
+/* ===== ໜ້າຜູ້ປົກຄອງ ===== */
+if(PTOKEN){
+  (async()=>{
+    try{const j=await api('parentScores',{ptoken:PTOKEN,probe:true});$('#pvSchool').textContent=j.school+' — ເບິ່ງຄະແນນນັກຮຽນ';$('#pvNameRow').hidden=!j.needName;}
+    catch(e){say($('#pvMsg'),e.message,false);$('#btnPv').disabled=true;}
+  })();
+  $('#btnPv').onclick=async()=>{
+    const m=$('#pvMsg'),id=$('#pvId').value.trim();
+    if(!id)return say(m,'ໃສ່ລະຫັດນັກຮຽນ',false);
+    try{
+      say(m,'ກຳລັງຄົ້ນຫາ...');
+      const j=await api('parentScores',{ptoken:PTOKEN,sid:id,name:$('#pvName').value});
+      m.textContent='';
+      const st=j.student,rd=j.rounds;
+      const used=rd.map((r,i)=>j.subjects.some(s=>s.scores&&s.scores[i]!==null&&s.scores[i]!==undefined));
+      const f=x=>x===null||x===undefined?'-':(Math.round(x*100)/100);
+      $('#pvRes').hidden=false;
+      $('#pvRes').innerHTML='<h2>'+esc(st.first+' '+st.last)+'</h2><div class="hint">ລະຫັດ '+esc(st.id)+' · '+esc(st.grade||'')+' ຫ້ອງ '+esc(st.cls||'')+'</div><div class="scroll"><table><thead><tr><th>ວິຊາ</th>'+rd.map((r,i)=>used[i]?'<th>'+esc(r.label)+'</th>':'').join('')+'<th>ສະເລ່ຍ</th></tr></thead><tbody>'+
+        j.subjects.map(s=>{const got=(s.scores||[]).filter(v=>v!==null&&v!==undefined);const av=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;
+          return '<tr><td>'+esc(s.name)+'</td>'+rd.map((r,i)=>used[i]?'<td>'+f(s.scores?s.scores[i]:null)+'</td>':'').join('')+'<td>'+f(av)+'</td></tr>';}).join('')+'</tbody></table></div>'+(used.some(Boolean)?'':'<div class="hint">ຍັງບໍ່ມີຄະແນນ</div>');
+    }catch(e){$('#pvRes').hidden=true;say(m,e.message,false);}
+  };
+}
 async function loadInit(){
   const m=$('#connMsg');
   try{
@@ -764,7 +939,11 @@ async function loadInit(){
     DB={students:j.students,subjects:j.subjects,exams:j.exams};
     try{LS.set('omr_db',JSON.stringify(DB));}catch(e){}
     const a=$('#sheetLink');if(j.sheetUrl){a.href=j.sheetUrl;a.hidden=false;}else a.hidden=true;
-    setSchoolName(j.school||'');YR_SCHOOL=(j.school&&j.school!=='ໃນເຄື່ອງນີ້')?j.school:'';setPinState(j.pinSet);
+    ROLE=j.role||'root';document.body.classList.toggle('teacher',ROLE==='teacher');
+    setSchoolName(j.school?(j.school+(ROLE==='teacher'&&j.teacher?' · ຄູ: '+j.teacher:'')):'');YR_SCHOOL=(j.school&&j.school!=='ໃນເຄື່ອງນີ້')?j.school:'';setPinState(j.pinSet);
+    $('#tcCard').hidden=!(ROLE==='school'&&!cfg.local);if(ROLE==='school'&&!cfg.local){loadTeachers();loadParentLink();}
+    $('#plCard').hidden=!(ROLE==='school'&&!cfg.local);
+    HOMEROOM=j.homeroom||null;$('#hrCard').hidden=!(ROLE==='teacher'&&HOMEROOM);if(ROLE==='teacher'&&HOMEROOM){loadHomeroom();}
     say(m,`ເຊື່ອມຕໍ່ສຳເລັດ — ນັກຮຽນ ${DB.students.length} ຄົນ, ວິຊາ ${DB.subjects.length}, ຂໍ້ສອບ ${DB.exams.length}`);
   }catch(e){say(m,e.message,false);}
   refreshAll();
@@ -862,6 +1041,7 @@ function refreshAll(){
   fillGradeSubj();
   $('#exRound').innerHTML=ROUNDS.map(r=>`<option value="${r.key}">${r.label}</option>`).join('');
   try{fillYr();fillMe();}catch(e){}
+  try{if(!$('#tcCard').hidden)renderTeachers();}catch(e){}
   $('#stMsg').textContent=DB.students.length?`ມີນັກຮຽນໃນລະບົບແລ້ວ ${DB.students.length} ຄົນ`:'';
 }
 $('#btnAddSubj').onclick=async()=>{
