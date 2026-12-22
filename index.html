@@ -153,7 +153,7 @@ body.pm #parentView{display:block}
 </head>
 <body>
 <header>
-  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.08-c · ກຳລັງໂຫຼດ…</small></h1>
+  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.22-import · ກຳລັງໂຫຼດ…</small></h1>
   <nav>
     <button data-t="setup" class="on">ຕັ້ງຄ່າ</button>
     <button data-t="exam">ຂໍ້ສອບ</button>
@@ -191,50 +191,26 @@ body.pm #parentView{display:block}
     </div>
     <button class="btn pri" id="btnAddSubj">ເພີ່ມ / ອັບເດດວິຊາ</button>
     <div id="sjList" style="margin-top:8px"></div>
+    <details style="margin-top:10px"><summary><b>ນຳເຂົ້າວິຊາຈາກໄຟລ໌ (Excel / CSV) ຫຼື ວາງຫຼາຍວິຊາພ້ອມກັນ</b></summary>
+      <div class="hint">ແຕ່ລະແຖວ: ລະຫັດວິຊາ (4 ຫຼັກ), ຊື່ວິຊາ, ຊັ້ນ (ວ່າງ = ທຸກຊັ້ນ) — ຄັ່ນດ້ວຍ , ຫຼື Tab. ເລືອກໄຟລ໌ .xlsx/.csv ຫຼື ຄັດລອກຈາກ Excel ມາວາງ. ວິຊາທີ່ມີລະຫັດຢູ່ແລ້ວຈະຖືກອັບເດດ.</div>
+      <input type="file" id="sjFile" accept=".csv,.txt,.tsv,.xlsx,.xls">
+      <textarea id="sjText" rows="4" placeholder="1001, ຄະນິດສາດ, ມ.1&#10;1002, ວິທະຍາສາດ, ມ.1"></textarea>
+      <button class="btn pri" id="btnSjImport">ນຳເຂົ້າວິຊາ</button>
+      <div id="sjMsg" class="msg"></div>
+    </details>
     <div class="hint">ກົດ "ແກ້ໄຂ" ເພື່ອປ່ຽນຊື່/ຊັ້ນ (ລະຫັດວິຊາປ່ຽນບໍ່ໄດ້ — ຖ້າຜິດໃຫ້ລຶບແລ້ວເພີ່ມໃໝ່). ການລຶບວິຊາບໍ່ລຶບແຖບຄະແນນ Scores_xxx ໃນ Sheet.</div>
   </div>
 
   <div class="card adm">
     <h2>3. ລາຍຊື່ນັກຮຽນ</h2>
     <div class="hint">ແຕ່ລະແຖວ: ລະຫັດນັກຮຽນ (6 ຫຼັກ), ຊື່, ນາມສະກຸນ, ຫ້ອງ, ຊັ້ນ, ເພດ (ຍິງ/ຊາຍ), ຕ່າງດ້າວ (ໃສ່ ແມ່ນ ຖ້າເປັນ) — ຄັ່ນດ້ວຍ , ຫຼື Tab (ຄັດລອກຈາກ Excel ມາວາງໄດ້ເລີຍ)</div>
-    <input type="file" id="stFile" accept=".csv,.txt,.tsv">
+    <input type="file" id="stFile" accept=".csv,.txt,.tsv,.xlsx,.xls">
     <textarea id="stText" rows="5" placeholder="0101, ສົມຊາຍ, ວົງດາລາ, 1, ມ.1, ຊາຍ&#10;0102, ສົມຫຍິງ, ແກ້ວມະນີ, 1, ມ.1, ຍິງ, ແມ່ນ"></textarea>
     <button class="btn pri" id="btnImport">ນຳເຂົ້າລາຍຊື່</button>
     <div id="stMsg" class="msg"></div>
   </div>
 
-  <div class="card adm" id="tcCard" hidden>
-    <h2>5. ບັນຊີຄູ (ຄູແຕ່ລະຄົນເຫັນສະເພາະວິຊາຂອງຕົນ)</h2>
-    <div class="hint">ສ້າງລະຫັດຜ່ານໃຫ້ຄູແຕ່ລະຄົນ ແລະ ເລືອກວິຊາທີ່ຄູນັ້ນສອນ. ຄູທີ່ເຂົ້າດ້ວຍລະຫັດຂອງຕົນຈະເຫັນ ແລະ ສະແກນ/ບັນທຶກຄະແນນໄດ້ສະເພາະວິຊາເຫຼົ່ານັ້ນ ແລະ ບໍ່ສາມາດແກ້ວິຊາ/ລາຍຊື່ນັກຮຽນ ຫຼື ເບິ່ງຂອງຄູອື່ນ.</div>
-    <div class="grid">
-      <div><label>ຊື່ຄູ</label><input id="tcName" placeholder="ຄູ ສົມຊາຍ"></div>
-      <div><label>ລະຫັດຜ່ານຂອງຄູ (ຢ່າງໜ້ອຍ 6 ຕົວ, ບໍ່ຊ້ຳກັບຜູ້ອື່ນ)</label><input id="tcKey" autocomplete="off" placeholder="ຕົວຢ່າງ somchai2026"></div>
-    </div>
-    <div class="grid">
-      <div><label>ຄູປະຈຳຫ້ອງ — ຊັ້ນ (ບໍ່ເປັນ = ປ່ອຍ "-")</label><select id="tcHrGrade"></select></div>
-      <div><label>ຄູປະຈຳຫ້ອງ — ຫ້ອງ</label><select id="tcHrCls"></select></div>
-    </div>
-    <div class="hint">ຄູປະຈຳຫ້ອງເບິ່ງຄະແນນທຸກວິຊາຂອງນັກຮຽນໃນຫ້ອງຕົນໄດ້ (ອ່ານຢ່າງດຽວ) ໃນແຖບ "ຄະແນນ".</div>
-    <label>ວິຊາທີ່ຮັບຜິດຊອບ</label>
-    <div id="tcSubs" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px"></div>
-    <button class="btn pri" id="btnTcSave">ບັນທຶກຄູ</button>
-    <button class="btn" id="btnTcCancel" hidden>ຍົກເລີກການແກ້ໄຂ</button>
-    <div id="tcList" style="margin-top:8px"></div>
-    <div id="tcMsg" class="msg"></div>
-  </div>
-
-  <div class="card adm" id="plCard" hidden>
-    <h2>6. ລິ້ງໃຫ້ຜູ້ປົກຄອງເບິ່ງຄະແນນ</h2>
-    <div class="hint">ຜູ້ປົກຄອງເປີດລິ້ງ ແລ້ວໃສ່ລະຫັດນັກຮຽນຂອງລູກ ຈຶ່ງເຫັນສະເພາະຄະແນນຂອງລູກຕົນ ບໍ່ເຫັນນັກຮຽນຄົນອື່ນ.</div>
-    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plOn" style="width:auto"> ເປີດໃຊ້ລິ້ງຜູ້ປົກຄອງ</label>
-    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plName" style="width:auto"> ຕ້ອງໃສ່ຊື່ນັກຮຽນຄູ່ກັບລະຫັດ (ປອດໄພກວ່າ — ປ້ອງກັນການເດົາລະຫັດ)</label>
-    <button class="btn pri" id="btnPlSave">ບັນທຶກ</button>
-    <button class="btn" id="btnPlRegen">ສ້າງລິ້ງໃໝ່ (ລິ້ງເກົ່າໃຊ້ບໍ່ໄດ້)</button>
-    <div id="plBox" hidden style="margin-top:8px"><label>ລິ້ງທີ່ສົ່ງໃຫ້ຜູ້ປົກຄອງ</label><input id="plUrl" readonly><button class="btn" id="btnPlCopy">ຄັດລອກລິ້ງ</button></div>
-    <div id="plMsg" class="msg"></div>
-  </div>
-
-  <div class="card adm">
+    <div class="card adm">
     <h2>4. ຈັດການນັກຮຽນ (ແກ້ໄຂ / ລຶບ)</h2>
     <div class="grid">
       <div><label>ຄົ້ນຫາ (ລະຫັດ ຫຼື ຊື່)</label><input id="smQ" placeholder="ພິມເພື່ອຄົ້ນຫາ"></div>
@@ -260,6 +236,46 @@ body.pm #parentView{display:block}
     <div id="smMsg" class="msg"></div>
     <div class="hint">ສະແດງສູງສຸດ 200 ແຖວ — ໃຊ້ຄົ້ນຫາ/ກອງເພື່ອເຫຼືອຜົນນ້ອຍລົງ. ການລຶບນັກຮຽນບໍ່ລຶບຄະແນນເກົ່າໃນແຖບ Scores_xxx ແຕ່ຈະບໍ່ຖືກນັບໃນການລວມຄະແນນ/ຈັດອັນດັບ.</div>
   </div>
+  <div class="card adm" id="tcCard" hidden>
+    <h2>5. ບັນຊີຄູ (ຄູແຕ່ລະຄົນເຫັນສະເພາະວິຊາຂອງຕົນ)</h2>
+    <div class="warn roleNote" hidden>⚠ ໃຊ້ໄດ້ສະເພາະເມື່ອເຂົ້າດ້ວຍ <b>ລະຫັດຂອງໂຮງຮຽນ</b> (ທີ່ຕັ້ງໃນ SCHOOLS ຂອງ Code.gs) ແລະ Apps Script ເປັນເວີຊັນໃໝ່ — ບໍ່ແມ່ນລະຫັດຫຼັກ API_KEY ຫຼື ໂໝດໃນເຄື່ອງ</div>
+    <div class="hint">ສ້າງລະຫັດຜ່ານໃຫ້ຄູແຕ່ລະຄົນ ແລະ ເລືອກວິຊາທີ່ຄູນັ້ນສອນ. ຄູທີ່ເຂົ້າດ້ວຍລະຫັດຂອງຕົນຈະເຫັນ ແລະ ສະແກນ/ບັນທຶກຄະແນນໄດ້ສະເພາະວິຊາເຫຼົ່ານັ້ນ ແລະ ບໍ່ສາມາດແກ້ວິຊາ/ລາຍຊື່ນັກຮຽນ ຫຼື ເບິ່ງຂອງຄູອື່ນ.</div>
+    <div class="grid">
+      <div><label>ຊື່ຄູ</label><input id="tcName" placeholder="ຄູ ສົມຊາຍ"></div>
+      <div><label>ລະຫັດຜ່ານຂອງຄູ (ຢ່າງໜ້ອຍ 6 ຕົວ, ບໍ່ຊ້ຳກັບຜູ້ອື່ນ)</label><input id="tcKey" autocomplete="off" placeholder="ຕົວຢ່າງ somchai2026"></div>
+    </div>
+    <div class="grid">
+      <div><label>ຄູປະຈຳຫ້ອງ — ຊັ້ນ (ບໍ່ເປັນ = ປ່ອຍ "-")</label><select id="tcHrGrade"></select></div>
+      <div><label>ຄູປະຈຳຫ້ອງ — ຫ້ອງ</label><select id="tcHrCls"></select></div>
+    </div>
+    <div class="hint">ຄູປະຈຳຫ້ອງເບິ່ງຄະແນນທຸກວິຊາຂອງນັກຮຽນໃນຫ້ອງຕົນໄດ້ (ອ່ານຢ່າງດຽວ) ໃນແຖບ "ຄະແນນ".</div>
+    <label>ວິຊາທີ່ຮັບຜິດຊອບ</label>
+    <div id="tcSubs" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px"></div>
+    <button class="btn pri" id="btnTcSave">ບັນທຶກຄູ</button>
+    <button class="btn" id="btnTcCancel" hidden>ຍົກເລີກການແກ້ໄຂ</button>
+    <details style="margin-top:10px"><summary><b>ນຳເຂົ້າຄູຈາກໄຟລ໌ (Excel / CSV) ຫຼື ວາງຫຼາຍຄົນພ້ອມກັນ</b></summary>
+      <div class="hint">ແຕ່ລະແຖວ: ຊື່ຄູ, ລະຫັດຜ່ານ (6 ຕົວຂຶ້ນໄປ), ລະຫັດວິຊາ (ຫຼາຍວິຊາຄັ່ນດ້ວຍ / ຫຼື ຍະຫວ່າງ ເຊັ່ນ 1001/1002), ຊັ້ນຄູປະຈຳຫ້ອງ, ຫ້ອງ (ສອງຊ່ອງສຸດທ້າຍວ່າງໄດ້). ຄູທີ່ມີລະຫັດຜ່ານຊ້ຳກັບຜູ້ອື່ນຈະຖືກຂ້າມ. ເພີ່ມວິຊາກ່ອນ ຈຶ່ງຈະຜູກວິຊາໃຫ້ຄູໄດ້.</div>
+      <input type="file" id="tcFile" accept=".csv,.txt,.tsv,.xlsx,.xls">
+      <textarea id="tcText" rows="4" placeholder="ຄູ ສົມຊາຍ, somchai2026, 1001/1002, ມ.1, 1&#10;ຄູ ສົມຫຍິງ, somying2026, 1003"></textarea>
+      <button class="btn pri" id="btnTcImport">ນຳເຂົ້າຄູ</button>
+      <div id="tcImpMsg" class="msg"></div>
+    </details>
+    <div id="tcList" style="margin-top:8px"></div>
+    <div id="tcMsg" class="msg"></div>
+  </div>
+
+  <div class="card adm" id="plCard" hidden>
+    <h2>6. ລິ້ງໃຫ້ຜູ້ປົກຄອງເບິ່ງຄະແນນ</h2>
+    <div class="warn roleNote" hidden>⚠ ໃຊ້ໄດ້ສະເພາະເມື່ອເຂົ້າດ້ວຍ <b>ລະຫັດຂອງໂຮງຮຽນ</b> (ທີ່ຕັ້ງໃນ SCHOOLS ຂອງ Code.gs) ແລະ Apps Script ເປັນເວີຊັນໃໝ່ — ບໍ່ແມ່ນລະຫັດຫຼັກ API_KEY ຫຼື ໂໝດໃນເຄື່ອງ</div>
+    <div class="hint">ຜູ້ປົກຄອງເປີດລິ້ງ ແລ້ວໃສ່ລະຫັດນັກຮຽນຂອງລູກ ຈຶ່ງເຫັນສະເພາະຄະແນນຂອງລູກຕົນ ບໍ່ເຫັນນັກຮຽນຄົນອື່ນ.</div>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plOn" style="width:auto"> ເປີດໃຊ້ລິ້ງຜູ້ປົກຄອງ</label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="plName" style="width:auto"> ຕ້ອງໃສ່ຊື່ນັກຮຽນຄູ່ກັບລະຫັດ (ປອດໄພກວ່າ — ປ້ອງກັນການເດົາລະຫັດ)</label>
+    <button class="btn pri" id="btnPlSave">ບັນທຶກ</button>
+    <button class="btn" id="btnPlRegen">ສ້າງລິ້ງໃໝ່ (ລິ້ງເກົ່າໃຊ້ບໍ່ໄດ້)</button>
+    <div id="plBox" hidden style="margin-top:8px"><label>ລິ້ງທີ່ສົ່ງໃຫ້ຜູ້ປົກຄອງ</label><input id="plUrl" readonly><button class="btn" id="btnPlCopy">ຄັດລອກລິ້ງ</button></div>
+    <div id="plMsg" class="msg"></div>
+  </div>
+
 </section>
 
 <!-- ===================== ຂໍ້ສອບ ===================== -->
@@ -801,7 +817,7 @@ $('#bkFile').onchange=async ev=>{
   try{if(!confirm('ກູ້ຄືນຈະແທນທີ່ຂໍ້ມູນໃນເຄື່ອງນີ້ທັງໝົດ. ຕໍ່ໄປບໍ?'))return;await ldbImport(await f.text());await loadInit();say($('#connMsg'),'ກູ້ຄືນຂໍ້ມູນສຳເລັດ');}catch(e){say($('#connMsg'),e.message,false);}
   ev.target.value='';
 };
-$('#btnLogout').onclick=()=>{clearLocalData();ROLE='root';document.body.classList.remove('teacher');$('#tcCard').hidden=true;$('#plCard').hidden=true;$('#hrCard').hidden=true;setSchoolName('');cfg={};try{showLocalUI();}catch(e){}LS.set('omr_cfg','{}');$('#cfgKey').value='';$('#cfgUrl').value='';say($('#connMsg'),'ອອກຈາກລະບົບແລ້ວ');};
+$('#btnLogout').onclick=()=>{clearLocalData();ROLE='root';document.body.classList.remove('teacher');$('#tcCard').hidden=true;$('#plCard').hidden=true;$('#hrCard').hidden=true;$('#hrCard').hidden=true;setSchoolName('');cfg={};try{showLocalUI();}catch(e){}LS.set('omr_cfg','{}');$('#cfgKey').value='';$('#cfgUrl').value='';say($('#connMsg'),'ອອກຈາກລະບົບແລ້ວ');};
 function setSchoolName(n){
   let b=document.getElementById('schoolTag');
   if(!b){const h=document.querySelector('header');if(!h)return;b=document.createElement('div');b.id='schoolTag';b.style.cssText='font-size:13px;opacity:.95;padding:0 12px 4px';h.appendChild(b);}
@@ -941,10 +957,18 @@ async function loadInit(){
     const a=$('#sheetLink');if(j.sheetUrl){a.href=j.sheetUrl;a.hidden=false;}else a.hidden=true;
     ROLE=j.role||'root';document.body.classList.toggle('teacher',ROLE==='teacher');
     setSchoolName(j.school?(j.school+(ROLE==='teacher'&&j.teacher?' · ຄູ: '+j.teacher:'')):'');YR_SCHOOL=(j.school&&j.school!=='ໃນເຄື່ອງນີ້')?j.school:'';setPinState(j.pinSet);
-    $('#tcCard').hidden=!(ROLE==='school'&&!cfg.local);if(ROLE==='school'&&!cfg.local){loadTeachers();loadParentLink();}
-    $('#plCard').hidden=!(ROLE==='school'&&!cfg.local);
+    const isSch=(ROLE==='school'&&!cfg.local);
+    $('#tcCard').hidden=!isSch;$('#plCard').hidden=!isSch;
+    if(isSch){loadTeachers();loadParentLink();}
     HOMEROOM=j.homeroom||null;$('#hrCard').hidden=!(ROLE==='teacher'&&HOMEROOM);if(ROLE==='teacher'&&HOMEROOM){loadHomeroom();}
     say(m,`ເຊື່ອມຕໍ່ສຳເລັດ — ນັກຮຽນ ${DB.students.length} ຄົນ, ວິຊາ ${DB.subjects.length}, ຂໍ້ສອບ ${DB.exams.length}`);
+    if(!cfg.local){
+      const rl=j.role===undefined?'⚠ Apps Script ຍັງເປັນເວີຊັນເກົ່າ — ຕ້ອງວາງ Code.gs ໃໝ່ ແລ້ວ Deploy → Manage deployments → ✏️ → New version':
+        j.role==='school'?'ເຂົ້າໃນຖານະ: ຜູ້ດູແລໂຮງຮຽນ (ເຫັນການ໌ດ 5 ບັນຊີຄູ ແລະ 6 ລິ້ງຜູ້ປົກຄອງ)':
+        j.role==='teacher'?'ເຂົ້າໃນຖານະ: ຄູ'+(j.homeroom?' (ປະຈຳຫ້ອງ)':''):
+        '⚠ ເຂົ້າດ້ວຍລະຫັດຫຼັກ (API_KEY) — ບໍ່ມີການ໌ດບັນຊີຄູ/ລິ້ງຜູ້ປົກຄອງ. ໃຫ້ເຂົ້າດ້ວຍລະຫັດຂອງໂຮງຮຽນທີ່ຕັ້ງໃນ SCHOOLS';
+      m.textContent+=' · '+rl;
+    }
   }catch(e){say(m,e.message,false);}
   refreshAll();
 }
@@ -1063,7 +1087,51 @@ function parseStudents(text){
   });
   return {out,bad};
 }
-$('#stFile').onchange=async e=>{const f=e.target.files[0];if(f)$('#stText').value=await f.text();};
+async function readTableFile(f){
+  if(/\.xlsx?$/i.test(f.name)){
+    await loadScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX);
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).map(r=>r.map(x=>String(x).trim()).join('\t')).join('\n');
+  }
+  return f.text();
+}
+$('#stFile').onchange=async e=>{const f=e.target.files[0];if(f)try{$('#stText').value=await readTableFile(f);}catch(er){say($('#stMsg'),er.message,false);}};
+$('#sjFile').onchange=async e=>{const f=e.target.files[0];if(f)try{$('#sjText').value=await readTableFile(f);}catch(er){say($('#sjMsg'),er.message,false);}};
+$('#tcFile').onchange=async e=>{const f=e.target.files[0];if(f)try{$('#tcText').value=await readTableFile(f);}catch(er){say($('#tcImpMsg'),er.message,false);}};
+function splitRows(text){return text.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\t|,|;/).map(x=>x.trim()));}
+$('#btnSjImport').onclick=async()=>{
+  const m=$('#sjMsg'),out=[],bad=[];
+  splitRows($('#sjText').value).forEach((r,i)=>{
+    if(i===0&&/ລະຫັດ|code/i.test(r[0]))return;
+    let c=r[0]||'';if(/^\d{1,4}$/.test(c))c=c.padStart(4,'0');
+    if(!/^\d{4}$/.test(c)||!r[1]){bad.push(r.join(', '));return;}
+    out.push({code:c,name:r[1],grade:r[2]||''});
+  });
+  if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ລະຫັດວິຊາຕ້ອງເປັນຕົວເລກ 4 ຫຼັກ ແລະ ມີຊື່ວິຊາ)',false);
+  try{
+    say(m,'ກຳລັງບັນທຶກ '+out.length+' ວິຊາ...');
+    await api('saveSubjects',{subjects:out});
+    say(m,'ນຳເຂົ້າວິຊາແລ້ວ '+out.length+' ວິຊາ ✓'+(bad.length?' — ຂ້າມ '+bad.length+' ແຖວທີ່ຮູບແບບຜິດ':''));
+    $('#sjText').value='';await loadInit();
+  }catch(e){say(m,e.message,false);}
+};
+$('#btnTcImport').onclick=async()=>{
+  const m=$('#tcImpMsg'),out=[],bad=[];
+  splitRows($('#tcText').value).forEach((r,i)=>{
+    if(i===0&&/^(ຊື່|name)/i.test(r[0]))return;
+    if(!r[0]||!r[1]){bad.push(r.join(', '));return;}
+    out.push({name:r[0],key:r[1],subjects:(r[2]||'').split(/[\s\/|]+/).filter(Boolean).map(c=>/^\d{1,4}$/.test(c)?c.padStart(4,'0'):c),homeroom:{grade:r[3]||'',cls:r[4]||''}});
+  });
+  if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ຕ້ອງມີຊື່ຄູ ແລະ ລະຫັດຜ່ານ)',false);
+  try{
+    say(m,'ກຳລັງບັນທຶກ '+out.length+' ຄົນ...');
+    const j=await api('saveTeachers',{teachers:out});
+    const er=j.errors||[];
+    say(m,'ນຳເຂົ້າຄູແລ້ວ '+j.saved+' ຄົນ ✓'+(bad.length?' — ຂ້າມ '+bad.length+' ແຖວທີ່ຮູບແບບຜິດ':'')+(er.length?' — ບໍ່ສຳເລັດ '+er.length+' ແຖວ: '+er.slice(0,5).join(' | '):''),!er.length);
+    if(j.saved)$('#tcText').value='';
+    await loadTeachers();
+  }catch(e){say(m,e.message,false);}
+};
 $('#btnImport').onclick=async()=>{
   const m=$('#stMsg'),{out,bad}=parseStudents($('#stText').value);
   if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ລະຫັດນັກຮຽນຕ້ອງເປັນຕົວເລກ '+ID_DIGITS+' ຫຼັກ)',false);
@@ -3075,7 +3143,7 @@ try{syncVerUI();}catch(e){showErr('syncVerUI: '+e.message);}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('googleusercontent')<0)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 try{showLocalUI();}catch(e){}
 try{if(cfg.key||cfg.local)loadInit();}catch(e){showErr('loadInit: '+e.message);}
-$('#verTag').textContent='v2026.12.08-c · ພ້ອມໃຊ້ງານ ✓';
+$('#verTag').textContent='v2026.12.22-import · ພ້ອມໃຊ້ງານ ✓';
 })();
 </script>
 </body>
