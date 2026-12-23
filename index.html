@@ -153,7 +153,7 @@ body.pm #parentView{display:block}
 </head>
 <body>
 <header>
-  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.22-import · ກຳລັງໂຫຼດ…</small></h1>
+  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.23-import3 · ກຳລັງໂຫຼດ…</small></h1>
   <nav>
     <button data-t="setup" class="on">ຕັ້ງຄ່າ</button>
     <button data-t="exam">ຂໍ້ສອບ</button>
@@ -1117,15 +1117,31 @@ $('#btnSjImport').onclick=async()=>{
 };
 $('#btnTcImport').onclick=async()=>{
   const m=$('#tcImpMsg'),out=[],bad=[];
-  splitRows($('#tcText').value).forEach((r,i)=>{
-    if(i===0&&/^(ຊື່|name)/i.test(r[0]))return;
-    if(!r[0]||!r[1]){bad.push(r.join(', '));return;}
-    out.push({name:r[0],key:r[1],subjects:(r[2]||'').split(/[\s\/|]+/).filter(Boolean).map(c=>/^\d{1,4}$/.test(c)?c.padStart(4,'0'):c),homeroom:{grade:r[3]||'',cls:r[4]||''}});
+  splitRows($('#tcText').value).forEach((r0,i)=>{
+    const r=r0.filter(x=>x!=='');
+    if(i===0&&/^(ຊື່|name|ລຳດັບ|no)/i.test(r[0]||''))return;
+    /* ລະຫັດຜ່ານ = ຊ່ອງທຳອິດ (ນອກຈາກຊ່ອງທຳອິດສຸດ) ທີ່ເປັນຕົວອັງກິດ/ຕົວເລກ/ສັນຍາລັກ ຍາວ 6 ຕົວຂຶ້ນໄປ ແລະ ບໍ່ມີຍະຫວ່າງ */
+    let ki=-1;for(let k=1;k<r.length;k++){if(/^[\x21-\x7E]{6,}$/.test(r[k])){ki=k;break;}}
+    if(ki<1){bad.push(r0.join(', '));return;}
+    let nm=r.slice(0,ki);
+    if(nm.length>1&&(/^\d+$/.test(nm[0])||nm[0]==='ຄູ'))nm=nm.slice(1);
+    const rest=r.slice(ki+1);
+    let subs=[];if(rest.length&&/\d{4}|^\d{1,4}([\s\/|]\d{1,4})+$/.test(rest[0]))subs=rest.shift().split(/[\s\/|]+/).filter(Boolean);
+    out.push({name:nm.join(' '),key:r[ki],subjects:subs.map(c=>/^\d{1,4}$/.test(c)?c.padStart(4,'0'):c),homeroom:{grade:rest[0]||'',cls:rest[1]||''}});
   });
-  if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ຕ້ອງມີຊື່ຄູ ແລະ ລະຫັດຜ່ານ)',false);
+  if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ຕ້ອງມີຊື່ຄູ ແລະ ລະຫັດຜ່ານເປັນຕົວອັງກິດ/ຕົວເລກ 6 ຕົວຂຶ້ນໄປ ບໍ່ມີຍະຫວ່າງ)',false);
   try{
     say(m,'ກຳລັງບັນທຶກ '+out.length+' ຄົນ...');
-    const j=await api('saveTeachers',{teachers:out});
+    let j;
+    try{j=await api('saveTeachers',{teachers:out});if(j.saved===undefined)throw new Error('old');}
+    catch(e0){
+      /* Apps Script ເວີຊັນເກົ່າບໍ່ຮອງຮັບນຳເຂົ້າຫຼາຍຄົນ — ບັນທຶກທີລະຄົນແທນ */
+      j={saved:0,errors:[]};
+      for(let i=0;i<out.length;i++){
+        say(m,'ກຳລັງບັນທຶກ '+(i+1)+'/'+out.length+'...');
+        try{await api('saveTeachers',{teacher:out[i]});j.saved++;}catch(e1){j.errors.push((i+1)+': '+e1.message);}
+      }
+    }
     const er=j.errors||[];
     say(m,'ນຳເຂົ້າຄູແລ້ວ '+j.saved+' ຄົນ ✓'+(bad.length?' — ຂ້າມ '+bad.length+' ແຖວທີ່ຮູບແບບຜິດ':'')+(er.length?' — ບໍ່ສຳເລັດ '+er.length+' ແຖວ: '+er.slice(0,5).join(' | '):''),!er.length);
     if(j.saved)$('#tcText').value='';
@@ -3143,7 +3159,7 @@ try{syncVerUI();}catch(e){showErr('syncVerUI: '+e.message);}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('googleusercontent')<0)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 try{showLocalUI();}catch(e){}
 try{if(cfg.key||cfg.local)loadInit();}catch(e){showErr('loadInit: '+e.message);}
-$('#verTag').textContent='v2026.12.22-import · ພ້ອມໃຊ້ງານ ✓';
+$('#verTag').textContent='v2026.12.23-import3 · ພ້ອມໃຊ້ງານ ✓';
 })();
 </script>
 </body>
