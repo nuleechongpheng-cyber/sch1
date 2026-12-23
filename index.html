@@ -162,7 +162,7 @@ body.pm #parentView{display:block}
 </head>
 <body>
 <header>
-  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.23-menu2 · ກຳລັງໂຫຼດ…</small></h1>
+  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.23-parent2 · ກຳລັງໂຫຼດ…</small></h1>
   <nav>
     <button data-t="setup" class="on">ຕັ້ງຄ່າ</button>
     <button data-t="exam">ຂໍ້ສອບ</button>
@@ -985,9 +985,14 @@ if(PTOKEN){
       const used=rd.map((r,i)=>j.subjects.some(s=>s.scores&&s.scores[i]!==null&&s.scores[i]!==undefined));
       const f=x=>x===null||x===undefined?'-':(Math.round(x*100)/100);
       $('#pvRes').hidden=false;
-      $('#pvRes').innerHTML='<h2>'+esc(st.first+' '+st.last)+'</h2><div class="hint">ລະຫັດ '+esc(st.id)+' · '+esc(st.grade||'')+' ຫ້ອງ '+esc(st.cls||'')+'</div><div class="scroll"><table><thead><tr><th>ວິຊາ</th>'+rd.map((r,i)=>used[i]?'<th>'+esc(r.label)+'</th>':'').join('')+'<th>ສະເລ່ຍ</th></tr></thead><tbody>'+
-        j.subjects.map(s=>{const got=(s.scores||[]).filter(v=>v!==null&&v!==undefined);const av=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;
-          return '<tr><td>'+esc(s.name)+'</td>'+rd.map((r,i)=>used[i]?'<td>'+f(s.scores?s.scores[i]:null)+'</td>':'').join('')+'<td>'+f(av)+'</td></tr>';}).join('')+'</tbody></table></div>'+(used.some(Boolean)?'':'<div class="hint">ຍັງບໍ່ມີຄະແນນ</div>');
+      const sumAt=i=>{let t=0,n=0;j.subjects.forEach(s=>{const v=s.scores?s.scores[i]:null;if(v!==null&&v!==undefined){t+=v;n++;}});return {t:n?t:null,a:n?t/n:null};};
+      const cols=rd.map((r,i)=>i).filter(i=>used[i]);
+      $('#pvRes').innerHTML='<h2>'+esc(st.first+' '+st.last)+'</h2><div class="hint">ລະຫັດ '+esc(st.id)+' · '+esc(st.grade||'')+' ຫ້ອງ '+esc(st.cls||'')+'</div><div class="scroll"><table><thead><tr><th>ວິຊາ</th>'+cols.map(i=>'<th>'+esc(rd[i].label)+'</th>').join('')+'</tr></thead><tbody>'+
+        j.subjects.map(s=>'<tr><td>'+esc(s.name)+'</td>'+cols.map(i=>'<td>'+f(s.scores?s.scores[i]:null)+'</td>').join('')+'</tr>').join('')+
+        '<tr style="font-weight:700;background:#f1f3f4"><td>ລວມ</td>'+cols.map(i=>'<td>'+f(sumAt(i).t)+'</td>').join('')+'</tr>'+
+        '<tr style="font-weight:700;background:#f1f3f4"><td>ສະເລ່ຍ</td>'+cols.map(i=>'<td>'+f(sumAt(i).a)+'</td>').join('')+'</tr>'+
+        '<tr style="font-weight:700;background:#e8f0fe"><td>ອັນດັບໃນຫ້ອງ</td>'+cols.map(i=>{const rk=j.ranks&&j.ranks[i];return '<td>'+(rk?rk.rank+' / '+rk.of:'-')+'</td>';}).join('')+'</tr>'+
+        '</tbody></table></div>'+(cols.length?'':'<div class="hint">ຍັງບໍ່ມີຄະແນນ</div>');
     }catch(e){$('#pvRes').hidden=true;say(m,e.message,false);}
   };
 }
@@ -3205,7 +3210,7 @@ try{syncVerUI();}catch(e){showErr('syncVerUI: '+e.message);}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('googleusercontent')<0)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 try{showLocalUI();}catch(e){}
 try{if(cfg.key||cfg.local)loadInit();}catch(e){showErr('loadInit: '+e.message);}
-$('#verTag').textContent='v2026.12.23-menu2 · ພ້ອມໃຊ້ງານ ✓';
+$('#verTag').textContent='v2026.12.23-parent2 · ພ້ອມໃຊ້ງານ ✓';
 })();
 </script>
 </body>
