@@ -59,6 +59,15 @@ th{background:#f1f3f4;position:sticky;top:0;z-index:1}
 .chip{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .teacher .adm{display:none!important}
+.sgrid{display:flex;gap:10px;align-items:flex-start}
+.smenu{position:sticky;top:96px;flex:0 0 150px;display:flex;flex-direction:column;gap:6px}
+.smenu button{text-align:left;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;line-height:1.3;cursor:pointer;color:#202124}
+.smenu button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.smenu button[hidden]{display:none}
+@media print{.smenu{display:none!important}.sgrid{display:block!important}}
+.scards{flex:1;min-width:0}
+.scards>.card:not(.sact){display:none!important}
+@media(max-width:560px){.smenu{flex-basis:92px}.smenu button{font-size:12.5px;padding:8px 6px}.sgrid{gap:6px}}
 body.pm header,body.pm main{display:none}
 #parentView{display:none;max-width:900px;margin:0 auto;padding:12px}
 body.pm #parentView{display:block}
@@ -153,7 +162,7 @@ body.pm #parentView{display:block}
 </head>
 <body>
 <header>
-  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.23-import3 · ກຳລັງໂຫຼດ…</small></h1>
+  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.23-menu2 · ກຳລັງໂຫຼດ…</small></h1>
   <nav>
     <button data-t="setup" class="on">ຕັ້ງຄ່າ</button>
     <button data-t="exam">ຂໍ້ສອບ</button>
@@ -320,6 +329,7 @@ body.pm #parentView{display:block}
 
   <div class="card">
     <h2>3. ກວດ / ແກ້ໄຂ ຂໍ້ສອບ ແລະ ກຳນົດຄະແນນ</h2>
+    <div id="edMsg" class="msg"></div>
     <div class="row">
       <span>ຂໍ້</span>&nbsp;<input id="bkFrom" type="number" min="1" style="width:70px">
       <span>&nbsp;ເຖິງ&nbsp;</span><input id="bkTo" type="number" min="1" style="width:70px">
@@ -865,6 +875,40 @@ $('#btnTcSave').onclick=async()=>{
     say(m,'ບັນທຶກຄູແລ້ວ ✓ — ໃຫ້ຄູໃຊ້ລະຫັດຜ່ານນີ້ເຂົ້າລະບົບ');tcReset();await loadTeachers();
   }catch(e){say(m,e.message,false);}
 };
+/* ===== ເມນູຊ້າຍ (ລວງຕັ້ງ) ຂອງແຕ່ລະແຖບ: ກົດເມນູໃດສະແດງສະເພາະການ໌ດນັ້ນ ===== */
+const SIDE={};
+function toEditor(el){if(!SIDE['#t-exam'])return;const d=$('#edMsg');d.textContent=el.textContent;d.className=el.className;SIDE['#t-exam'].goEl($('#qWrap'));}
+function sideMenu(secId,key){
+  const sec=$(secId),cards=[...sec.children].filter(e=>e.classList&&e.classList.contains('card'));
+  if(!cards.length)return;
+  const wrap=document.createElement('div'),menu=document.createElement('div'),body=document.createElement('div');
+  wrap.className='sgrid';menu.className='smenu';body.className='scards';
+  sec.insertBefore(wrap,cards[0]);wrap.appendChild(menu);wrap.appendChild(body);
+  let cur=0;
+  function gone(c){return c.hidden||(document.body.classList.contains('teacher')&&c.classList.contains('adm'));}
+  function sync(){
+    if(gone(cards[cur])){const k=cards.findIndex(x=>!gone(x));cur=k<0?0:k;}
+    cards.forEach((c,i)=>{c._b.hidden=gone(c);c.classList.toggle('sact',i===cur);c._b.classList.toggle('on',i===cur);});
+  }
+  function go(i){cur=i;sync();try{LS.set(key,String(i));}catch(e){}}
+  cards.forEach((c,i)=>{
+    body.appendChild(c);
+    const h=c.querySelector('h2'),b=document.createElement('button');
+    b.type='button';b.textContent=(h?h.firstChild.textContent:'ເມນູ '+(i+1)).replace(/\s*\(.*$/,'').trim();
+    b.onclick=()=>{go(i);window.scrollTo(0,0);};
+    menu.appendChild(b);c._b=b;
+  });
+  try{const sv=+LS.get(key);if(sv>=0&&sv<cards.length)cur=sv;}catch(e){}
+  const mo=new MutationObserver(sync);
+  cards.forEach(c=>mo.observe(c,{attributes:true,attributeFilter:['hidden']}));
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  sync();
+  SIDE[secId]={go:go,goEl:el=>{const i=cards.findIndex(c=>c.contains(el));if(i>=0)go(i);}};
+}
+sideMenu('#t-setup','omr_setup_tab');
+sideMenu('#t-exam','omr_exam_tab');
+sideMenu('#t-res','omr_res_tab');
+
 /* ===== ລິ້ງຜູ້ປົກຄອງ ===== */
 function parentUrl(j){
   if(!j||!j.token)return '';
@@ -2055,6 +2099,7 @@ $('#docxFile').onchange=async ev=>{
     const miss=r.questions.filter(q=>q.answer<0).length;
     const noTxt=r.questions.map((q,i)=>q.text.trim()?0:i+1).filter(Boolean),noOpt=r.questions.map((q,i)=>q.options.some(Boolean)?0:i+1).filter(Boolean);
     say(m,`ອ່ານໄດ້ ${r.questions.length} ຂໍ້, ${r.numOpt} ຕົວເລືອກ`+(r.guess?' — '+r.guess:'')+(noTxt.length?` — ⚠ ຂໍ້ທີ່ບໍ່ມີຄຳຖາມ: ${noTxt.slice(0,12).join(', ')}`:'')+(noOpt.length?` — ⚠ ຂໍ້ທີ່ບໍ່ມີຕົວເລືອກ: ${noOpt.slice(0,12).join(', ')}`:'')+(r.info.formulas?` — ພົບສູດ/ສົມຜົນ ${r.info.formulas} ຈຸດ (ເກັບເປັນ $…$)`:'')+(r.info.mathtype?` — ⚠ ພົບສູດແບບ MathType/ຮູບ ${r.info.mathtype} ຈຸດ ອ່ານບໍ່ໄດ້ (ໃຫ້ພິມໃໝ່ດ້ວຍ Insert > Equation)`:'')+(r.info.imgOk?` — ນຳເຂົ້າຮູບ ${r.info.imgOk} ຮູບ ໃສ່ຂໍ້ທີ່ກ່ຽວຂ້ອງແລ້ວ`:'')+(r.info.images?` — ⚠ ມີຮູບ ${r.info.images} ຮູບ ທີ່ນຳເຂົ້າບໍ່ໄດ້ (ຮູບແບບ EMF/WMF ຫຼື ວາດໃນ Word) ໃຫ້ແປງເປັນ PNG/JPG`:'')+(miss?` — ຍັງບໍ່ພົບຄຳຕອບ ${miss} ຂໍ້ ກະລຸນາເລືອກໃນຕາຕະລາງລຸ່ມ`:' — ພົບຄຳຕອບຄົບທຸກຂໍ້'),miss===0);
+    toEditor(m);
   }catch(e){say(m,e.message,false);}
 };
 
@@ -2089,7 +2134,7 @@ $('#btnLoadExam').onclick=async()=>{
     $('#exStyle').value=e.labelStyle||'abcd';$('#exNumOpt').value=String(e.numOpt);$('#exTitle').value=e.title||'';
     EX.questions=e.questions||e.key.map(k=>({section:k.s||'',text:'',options:[],answer:k.a,points:k.p}));
     EX.layout=e.layout||{};IMG=Object.assign({},e.images||{});
-    renderQ();syncVerUI();say(m,'ໂຫຼດແລ້ວ '+e.numQ+' ຂໍ້'+(e.questions?'':' (ມີສະເພາະຄຳຕອບ ບໍ່ມີຕົວຂໍ້ຄວາມ)'));
+    renderQ();syncVerUI();say(m,'ໂຫຼດແລ້ວ '+e.numQ+' ຂໍ້'+(e.questions?'':' (ມີສະເພາະຄຳຕອບ ບໍ່ມີຕົວຂໍ້ຄວາມ)'));toEditor(m);
   }catch(e){say(m,e.message,false);}
 };
 
@@ -2128,7 +2173,7 @@ async function useOld(id){
     EX.layout=e.layout||{};IMG=Object.assign({},e.images||{});
     renderQ();syncVerUI();
     say(m,'ນຳຂໍ້ສອບເກົ່າມາແລ້ວ '+e.numQ+' ຂໍ້ (ຮອບເກົ່າ: '+roundLabel(e.roundKey)+') — ເລືອກຮອບໃໝ່ດ້ານເທິງ ແລ້ວກົດບັນທຶກ'+(e.questions?'':' ⚠ ມີສະເພາະຄຳຕອບ ບໍ່ມີຕົວຂໍ້ຄວາມ'));
-    $('#oldBox').hidden=true;window.scrollTo({top:0,behavior:'smooth'});
+    $('#oldBox').hidden=true;toEditor(m);window.scrollTo({top:0,behavior:'smooth'});
   }catch(er){say(m,er.message,false);}
 }
 $('#btnOld').onclick=openOld;
@@ -3079,6 +3124,7 @@ async function yrRender(){
   say(m,'ກຳລັງໂຫຼດຄະແນນທັງປີ...');
   try{YR=await api('getYear');}catch(e){say(m,e.message,false);return false;}
   $('#repWrap').innerHTML=list.map(st=>yrCard(st,YR_SCHOOL)).join('');
+  if(SIDE['#t-res'])SIDE['#t-res'].goEl($('#repWrap'));
   $('#repWrap').scrollIntoView({behavior:'smooth'});
   say(m,'ສະແດງໃບລາຍງານ '+list.length+' ໃບ ✓');
   return true;
@@ -3159,7 +3205,7 @@ try{syncVerUI();}catch(e){showErr('syncVerUI: '+e.message);}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('googleusercontent')<0)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 try{showLocalUI();}catch(e){}
 try{if(cfg.key||cfg.local)loadInit();}catch(e){showErr('loadInit: '+e.message);}
-$('#verTag').textContent='v2026.12.23-import3 · ພ້ອມໃຊ້ງານ ✓';
+$('#verTag').textContent='v2026.12.23-menu2 · ພ້ອມໃຊ້ງານ ✓';
 })();
 </script>
 </body>
